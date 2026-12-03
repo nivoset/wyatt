@@ -7,6 +7,8 @@ import type { OrganizationId } from "@wyatt/kernel";
 import { workspaceIdFromHost } from "@wyatt/organization/contracts";
 import { Button } from "@wyatt/ui";
 import { createWorkspaceExecutionContext, getWorkspaceAccount } from "@/server/workspace-auth";
+import { getTestAccount, testSignInEnabled } from "@/server/test-accounts";
+import { signOutOfTestAccount } from "./login/test-account-actions";
 import { getWyatt } from "@/server/wyatt";
 import * as s from "./page.css";
 
@@ -77,11 +79,29 @@ async function HomeContent() {
   );
   if (organizationId) return workspaceHome(organizationId, requestHeaders);
 
+  const host = requestHeaders.get("host");
+  const testAccount = await getTestAccount(host);
+  if (testSignInEnabled(host) && !testAccount) {
+    return (
+      <main className={s.main}>
+        <h1>Sign in required</h1>
+        <Link href="/login">Choose a test account</Link>
+      </main>
+    );
+  }
+
   const areas = await featureAreas();
   return (
     <main className={s.main}>
       <header className={s.header}>
         <h1 className={s.title}>Wyatt</h1>
+        {testAccount && (
+          <section aria-label="Test session">
+            <p>Signed in as {testAccount.email}</p>
+            <p>Role: {testAccount.role}</p>
+            <form action={signOutOfTestAccount}><button type="submit">Sign out</button></form>
+          </section>
+        )}
         <p className={s.lede}>{areas.length} domain areas specified. Pick one to start building.</p>
         <div className={s.actions}>
           <Button>Primary</Button>

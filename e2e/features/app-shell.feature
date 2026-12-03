@@ -1,6 +1,8 @@
 @app_shell
 Feature: App shell
   The landing page lists every domain area and renders with the active organization's theme.
+  Background:
+    Given I am signed in with the "Workspace administrator" test account
 
   Scenario: Every domain area is listed
     Given I open the home page
