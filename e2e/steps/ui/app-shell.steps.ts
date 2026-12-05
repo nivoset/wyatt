@@ -38,9 +38,14 @@ When("I follow the {string} account entry action", async ({ appShell }, name: st
   await link.click();
 });
 
-When("I follow the {string} product link", async ({ appShell }, name: string) => {
-  const link = name === "Tracking" ? appShell.trackingLink() : appShell.exploreProductAreasLink();
-  await link.click();
+When("I follow the {string} product link", async ({ appShell, page }, name: string) => {
+  const isTracking = name === "Tracking";
+  const link = isTracking ? appShell.trackingLink() : appShell.exploreProductAreasLink();
+  const destination = isTracking ? "/tracking" : "/products";
+  await Promise.all([
+    page.waitForURL(url => url.pathname === destination, { waitUntil: "domcontentloaded" }),
+    link.click(),
+  ]);
 });
 
 When("I follow the customization link", async ({ appShell }) => {
