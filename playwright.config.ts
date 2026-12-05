@@ -80,7 +80,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "pnpm --filter @wyatt/web dev --hostname 127.0.0.1",
-        url: baseURL,
+        url: new URL("/login", baseURL).toString(),
         reuseExistingServer: false,
         timeout: 180_000,
         env: {
