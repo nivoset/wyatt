@@ -1,3 +1,9 @@
+import { getCustomerBillingDispute, recordIssuedCustomerInvoice, submitCustomerBillingDispute } from './application/customer-billing-dispute.ts';
+import { PostgresCustomerBillingDisputeRepository } from './infrastructure/postgres-customer-billing-dispute-repository.ts';
+export type { CustomerBillingDisputeInput, CustomerBillingDisputeReceipt, CustomerBillingDisputeReview, IssuedCustomerInvoiceInput } from './application/customer-billing-dispute.ts';
+import { getBillingCompletion, handoffBillingCompletion, recordBillingCompletion } from './application/delivery-billing.ts';
+import { PostgresDeliveryBillingRepository } from './infrastructure/postgres-delivery-billing-repository.ts';
+export type { BillingCompletion, RecordBillingCompletionInput } from './application/delivery-billing.ts';
 import { reportOwnUsWageStatementIssue, getOwnUsWageStatementIssue, listPendingUsWageStatementIssues, reviewUsWageStatementIssue } from './application/us-wage-statement-issue.ts';
 import { PostgresUsWageStatementIssueRepository } from './infrastructure/postgres-us-wage-statement-issue-repository.ts';
 export type { ReportUsWageStatementIssueInput, ReviewUsWageStatementIssueInput, UsWageStatementIssue } from './application/us-wage-statement-issue.ts';
@@ -108,6 +114,18 @@ export function createFinanceModule() {
         listPendingUsWageStatementIssues(context, new PostgresUsWageStatementIssueRepository(uow.transaction as DatabaseTransaction)),
       reviewUsWageStatementIssue: async (context: Parameters<typeof reviewUsWageStatementIssue>[0], input: unknown, uow: FinanceUnitOfWork) =>
         reviewUsWageStatementIssue(context, input, new PostgresUsWageStatementIssueRepository(uow.transaction as DatabaseTransaction)),
+      recordIssuedCustomerInvoice: async (context: Parameters<typeof recordIssuedCustomerInvoice>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        recordIssuedCustomerInvoice(context, input, new PostgresCustomerBillingDisputeRepository(uow.transaction as DatabaseTransaction)),
+      submitCustomerBillingDispute: async (context: Parameters<typeof submitCustomerBillingDispute>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        submitCustomerBillingDispute(context, input, new PostgresCustomerBillingDisputeRepository(uow.transaction as DatabaseTransaction)),
+      getCustomerBillingDispute: async (context: Parameters<typeof getCustomerBillingDispute>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        getCustomerBillingDispute(context, input, new PostgresCustomerBillingDisputeRepository(uow.transaction as DatabaseTransaction)),
+      recordBillingCompletion: async (context: Parameters<typeof recordBillingCompletion>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        recordBillingCompletion(context, input, new PostgresDeliveryBillingRepository(uow.transaction as DatabaseTransaction)),
+      handoffBillingCompletion: async (context: Parameters<typeof handoffBillingCompletion>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        handoffBillingCompletion(context, input, new PostgresDeliveryBillingRepository(uow.transaction as DatabaseTransaction)),
+      getBillingCompletion: async (context: Parameters<typeof getBillingCompletion>[0], input: unknown, uow: FinanceUnitOfWork) =>
+        getBillingCompletion(context, input, new PostgresDeliveryBillingRepository(uow.transaction as DatabaseTransaction)),
       prepareUsWageStatementDelivery: async (context: Parameters<typeof prepareUsWageStatementDelivery>[0], input: unknown, uow: FinanceUnitOfWork) =>
         prepareUsWageStatementDelivery(context, input, new PostgresUsWageStatementDeliveryRepository(uow.transaction as DatabaseTransaction)),
       setOwnUsWageStatementConsent: async (context: Parameters<typeof setOwnUsWageStatementConsent>[0], input: unknown, uow: FinanceUnitOfWork) =>

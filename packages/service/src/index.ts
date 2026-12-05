@@ -1,3 +1,4 @@
+import { createCommerceModule, type ConfirmCustomerOrderInput, type ConfirmedCustomerOrder, type ConfirmedOrderForFulfillment, type PublishOrderOfferInput } from '@wyatt/commerce';
 import type { AnalyticsRetentionDecisionInput, AnalyticsRetentionReview, AnalyticsRetentionRule } from '@wyatt/workforce';
 import type {
   RequestWorkforceReportAccessInput, WorkforceReportAccessDecision, WorkforceReportAccessRequestId, WorkforceReportAssignmentDetail,
@@ -16,6 +17,8 @@ import type { ReviewUsContractorReportingInput, UsContractorReportingReview } fr
 import type { ContractorInvoiceReview } from '@wyatt/finance';
 import type { ConfirmUsWageStatementCorrectionInput, RecordUsWageStatementCorrectionFilingInput, UsWageStatementCorrectionId, UsWageStatementCorrection } from '@wyatt/finance';
 import type { ReviewUsWageReportingInput, UsWageReportingReview } from '@wyatt/finance';
+import type { CustomerBillingDisputeInput, CustomerBillingDisputeReceipt, CustomerBillingDisputeReview, IssuedCustomerInvoiceInput } from '@wyatt/finance';
+import type { BillingCompletion, RecordBillingCompletionInput } from '@wyatt/finance';
 import type { PayrollPaymentStatus, RecordPayrollPaymentObservationInput } from '@wyatt/finance';
 import type { DecidePayrollResultInput, PayrollResultReview, RecordPayrollResultReviewInput } from '@wyatt/finance';
 import type { PayrollInputReview, ReviewPayrollInputsInput } from '@wyatt/finance';
@@ -703,6 +706,12 @@ export interface WyattApplication extends Wyatt {
         { readonly profileId: string }
       >;
     }>;
+    readonly commerce: Readonly<{
+      publishOrderOffer: PublicOperation<true, PublishOrderOfferInput>;
+      confirmCustomerOrder: PublicOperation<ConfirmedCustomerOrder, ConfirmCustomerOrderInput>;
+      getOrderForFulfillment: PublicOperation<ConfirmedOrderForFulfillment, { orderReference: string }>;
+      getConfirmedCustomerOrder: PublicOperation<ConfirmedCustomerOrder, { orderReference: string }>;
+    }>;
     readonly procurement: Readonly<{
       submitDeliveredGoodsInvoice: PublicOperation<string, SubmitDeliveredGoodsInvoiceInput>;
       getDeliveredGoodsInvoiceForReview: PublicOperation<DeliveredGoodsInvoice, { readonly invoiceId: string }>;
@@ -742,6 +751,12 @@ export interface WyattApplication extends Wyatt {
       decidePayrollResult: PublicOperation<true, DecidePayrollResultInput>;
       getPayrollResultReview: PublicOperation<PayrollResultReview, { payrollId: string }>;
       recordPayrollPaymentObservation: PublicOperation<true, RecordPayrollPaymentObservationInput>;
+      recordIssuedCustomerInvoice: PublicOperation<true, IssuedCustomerInvoiceInput>;
+      submitCustomerBillingDispute: PublicOperation<CustomerBillingDisputeReceipt, CustomerBillingDisputeInput>;
+      getCustomerBillingDispute: PublicOperation<CustomerBillingDisputeReview, { disputeReference: string }>;
+      recordBillingCompletion: PublicOperation<true, RecordBillingCompletionInput>;
+      handoffBillingCompletion: PublicOperation<true, { completionId: string }>;
+      getBillingCompletion: PublicOperation<BillingCompletion, { completionId: string }>;
       getPayrollPaymentStatus: PublicOperation<PayrollPaymentStatus, { payrollId: string }>;
       confirmUsWageStatementCorrection: PublicOperation<true, ConfirmUsWageStatementCorrectionInput>;
       approveUsWageStatementCorrection: PublicOperation<true, UsWageStatementCorrectionId>;
@@ -886,6 +901,9 @@ export function createWyattApplication(adapters: WyattApplicationAdapters): Wyat
   if (adapters.modules?.onboarding) {
     throw new Error('onboarding is registered by createWyattApplication');
   }
+  if (adapters.modules?.commerce) {
+    throw new Error('commerce is registered by createWyattApplication');
+  }
   if (adapters.modules?.procurement) {
     throw new Error('procurement is registered by createWyattApplication');
   }
@@ -948,6 +966,7 @@ export function createWyattApplication(adapters: WyattApplicationAdapters): Wyat
       onboarding: createOnboardingModule({ workspaceAdministrator, invitationExpiry, workspaceProfiles }),
       access,
       recruiting,
+      commerce: createCommerceModule(),
       procurement,
       finance,
       timekeeping,
