@@ -57,6 +57,10 @@ Use the product decisions already listed in the recruiting research notes to spe
 
 Keep the five verified auth scenarios selected as a suite. Leave the overall goal open until the service backlog has executable acceptance behavior and the full test and review gates pass.
 
+## Fresh service inventory · 2026-12-11
+
+The latest full service-project run on current `origin/dev` executed 374 scenarios: 321 passed, 18 failed at explicit `Needs implementation` steps, and 35 were skipped by the configured service missing-step policy. The 18 failure dispositions are listed in the [service inventory](runs/2026-12-11-service-inventory.md). This run supersedes the earlier 335-scenario baseline above. The failures are not uniformly ready for implementation: organization setup remains draft, several commerce and candidate scenarios have no accepted lifecycle tag, and the two accepted recruiting scenarios still depend on unresolved product and legal workflow decisions. The UI-inclusive E2E command also remains unverified in this executor because the web server could not load the SWC native binding.
+
 ### Workspace setup decision pending
 
 ORG-001 reproduced the expected `Needs implementation` failure. ORG-001 through ORG-004 describe type-specific workspace setup and remain draft. DEC-0010 defers collection of type-specific details until an enabled service needs them. Product direction is pending on revising those scenarios or approving an optional type-specific setup path.
