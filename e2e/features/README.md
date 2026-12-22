@@ -1,6 +1,6 @@
 # Feature specification map
 
-The repository uses `e2e/features/` for Gherkin behavior contracts. Top-level features describe browser-facing flows; domain folders contain service-level specs, consistent with [ADR 0006](../../docs/adr/0006-testing-strategy.md).
+The repository uses `e2e/features/` for Gherkin behavior contracts. Top-level features describe browser-facing flows; domain folders contain service-level specs and selected nested UI proposals, consistent with [ADR 0006](../../docs/adr/0006-testing-strategy.md).
 
 ## Capabilities
 
@@ -8,7 +8,10 @@ The repository uses `e2e/features/` for Gherkin behavior contracts. Top-level fe
 | --- | --- | --- | --- | --- | --- |
 | App shell | Discover domain areas and view the themed landing page. | Supporting | Existing | Existing draft | [app-shell.feature](app-shell.feature) |
 | Login and account landing | Authenticate with a configured social provider and reach the authorized next step or signed-in account landing. | Core | Requested | Social signup, create-or-join paths, verified contact email before membership, and email-based account-linking policy are accepted product behavior. Role-specific landing content and production grants remain draft; self-service organization setup and cross-provider linking remain outside the current slice. | [login.feature](login.feature), [account landing proposal](authentication/account-landing.feature), [authentication map](authentication/README.md) |
-| Role dashboards | Open and act on assigned work from the signed-in dashboard. | Supporting | Requested | Draft workflow scenarios for five roles. The local dashboards currently display sample data. | [Dashboard workflow proposals](dashboards/README.md) |
+| Page content | Identify what each existing page shows for a given visitor. | Supporting | Requested | 16 draft experiences across 15 routes | [Page inventory](pages/README.md), [page content](pages/page-content.feature) |
+| Workspace navigation and role tasks | Reach assigned work, distinguish similar records and recover from access changes. | Supporting | Requested | 12 navigation and 11 role scenarios in draft | [Role task index](pages/README.md#navigation-and-role-tasks), [workspace navigation](pages/workspace-navigation.feature) |
+| Dashboard customization | Choose permitted widgets independently in each workspace. | Supporting | Requested | Personal layouts and shared defaults in scope. Propagation policy proposed. | [Widgets](pages/customizable-dashboard.feature), [DEC-0012](../../docs/decisions/DEC-0012-dashboard-customization-scope.md) |
+| Role dashboards | Open and act on assigned work from the signed-in dashboard. | Supporting | Requested | Draft workflow scenarios for five roles. Test accounts use samples. Signed-in workspace dashboards use live data. | [Dashboard workflow proposals](dashboards/README.md) |
 | Organization creation | Set up an organization workspace using a type-specific creation path. | Core | Requested | Draft paths for for-profit business, nonprofit, public-sector organization, and other organization; legal/tax details stay conditional on jurisdiction and enabled services | [organization-creation.feature](organizations/organization-creation.feature), [authentication map](authentication/README.md) |
 | Contractor onboarding | Start a contractor engagement onboarding record and surface applicable tasks. | Core | Requested | The U.S. first slice is in scope. The workspace/contracting-business identity boundary is accepted; task contents, detailed required fields, classification decisions/tooling, conditional W-9 collection, and state-specific reporting remain open or out of scope as noted below. | [contractor.feature](onboarding/contractor.feature), [legal boundaries](onboarding/back-end-and-legal.md) |
 

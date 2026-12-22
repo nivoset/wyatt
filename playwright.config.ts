@@ -84,7 +84,8 @@ export default defineConfig({
         name: "service",
         features: checkpointFeaturesFor("service", serviceFeatures),
         ...(checkpointOutputDir ? { outputDir: path.join(checkpointOutputDir, "service") } : {}),
-        steps: ["e2e/support/**/*.ts", "e2e/steps/service/**/*.ts"],
+        // Nested page drafts also need the UI placeholders for pending-step selection.
+        steps: ["e2e/support/**/*.ts", "e2e/steps/service/**/*.ts", "e2e/steps/ui/pages.needs-implementation.steps.ts"],
         missingSteps: checkpointFeature ? "fail-on-gen" : "skip-scenario",
         tags: "not @superseded and not @auth-integration",
       }),
