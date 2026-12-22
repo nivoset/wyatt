@@ -1,0 +1,36 @@
+# Existing pages and dashboard widgets
+
+The [page scenarios](page-content.feature) describe one representative state per experience. The public and workspace hosts serve different content at `/`, giving 16 experiences on 15 routes. Sign-in errors, invitation failures and other states remain with their owning workflows. The [test-account previews](../test-account-sign-in.feature) use sample data and are separate from the live dashboard.
+
+| Scenario | Route | What the visitor sees |
+| --- | --- | --- |
+| PAGE-001 | `/candidate-offer` | Offer terms, response deadline and choices |
+| PAGE-002 | `/candidate-offer/responded` | Confirmation that the response was recorded |
+| PAGE-003 | `/candidate-offer/unavailable` | Unavailable link and recruiter guidance |
+| PAGE-004 | `/login` | Configured provider choices |
+| PAGE-005 | `/onboarding/contractor` | Invitation access check while membership is pending |
+| PAGE-006 | `/onboarding/organization` | Signed-in identity and create or join paths |
+| PAGE-007 | `/onboarding/organization/create` | Workspace name and primary operating jurisdiction |
+| PAGE-008 | `/onboarding/organization/join` | Invitation requirement and way back |
+| PAGE-009 | `/` (public) | Product introduction, workspace creation, demo and sign-in |
+| PAGE-010 | `/` (workspace) | Workspace identity, jurisdiction and administrator actions |
+| PAGE-011 | `/settings/connected-accounts` | Provider connections and account actions |
+| PAGE-012 | `/dashboard` | Live work profile and permitted time-off content |
+| PAGE-013 | `/tracking` | Domain count, feature names and sample buttons |
+| PAGE-014 | `/demo` | Harbor Works sample request from different roles |
+| PAGE-015 | `/products` | Product areas, organization examples and cost factors |
+| PAGE-016 | `/settings/workspace-roles` | Role grants and active assignments |
+
+## Personal dashboard
+
+A widget is a selectable part of the existing dashboard. Names are examples drawn from current dashboard content. The [customization scenarios](customizable-dashboard.feature) describe proposed behavior. They leave the [role workflows](../dashboards/README.md) and [account landing rules](../authentication/account-landing.feature) in place.
+
+| Scenarios | Review focus |
+| --- | --- |
+| WIDGET-001–005 | Filter the default, available choices, saved widgets and queue contents by current access. |
+| WIDGET-006–010 | Keep edits across visits while preserving records, other members' layouts and other workspaces. |
+| WIDGET-011–013 | Check the [proposed default update policy](../../../docs/decisions/DEC-0012-dashboard-customization-scope.md), especially removal of the last widget. |
+
+## Validation
+
+All 29 scenarios are drafts awaiting human validation. The nested files follow the [account landing proposal](../authentication/account-landing.feature) convention. The normal UI glob excludes them. The [page step definitions](../../steps/ui/pages.needs-implementation.steps.ts) are placeholders. Each throws `Needs implementation` when executed directly. The [service selector](../../../scripts/run-service-e2e.mjs) counts these scenarios as pending and excludes them from runnable checks. Successful generation gives no browser coverage. Future browser checks should use separate member sessions and workspace fixtures, with independent record checks for WIDGET-008. The tracking catalog reads feature folders, so it will include Pages and both feature names.

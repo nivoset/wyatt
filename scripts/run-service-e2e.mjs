@@ -9,8 +9,10 @@ const require = createRequire(import.meta.url);
 const requireFromBdd = createRequire(require.resolve('playwright-bdd'));
 const { CucumberExpression, ParameterTypeRegistry } = requireFromBdd('@cucumber/cucumber-expressions');
 
-const placeholderFile = 'e2e/steps/service/needs-implementation.steps.ts';
-const source = ts.createSourceFile(placeholderFile, readFileSync(placeholderFile, 'utf8'), ts.ScriptTarget.Latest, true);
+const placeholderFiles = [
+  'e2e/steps/service/needs-implementation.steps.ts',
+  'e2e/steps/ui/pages.needs-implementation.steps.ts',
+];
 const registry = new ParameterTypeRegistry();
 const isImplementationStub = statement => {
   if (!ts.isExpressionStatement(statement) || !ts.isCallExpression(statement.expression)) return false;
@@ -22,14 +24,17 @@ const isImplementationStub = statement => {
   const [message] = body.expression.arguments ?? [];
   return !!message && ts.isStringLiteral(message) && message.text === 'Needs implementation';
 };
-const placeholders = source.statements.filter(isImplementationStub).map(statement => {
-  const call = statement.expression;
-  if (!call.arguments[0] || !ts.isStringLiteralLike(call.arguments[0])) {
-    throw new Error(`Expected a literal step expression in ${placeholderFile}`);
-  }
-  return new CucumberExpression(call.arguments[0].text, registry);
+const placeholders = placeholderFiles.flatMap(placeholderFile => {
+  const source = ts.createSourceFile(placeholderFile, readFileSync(placeholderFile, 'utf8'), ts.ScriptTarget.Latest, true);
+  return source.statements.filter(isImplementationStub).map(statement => {
+    const call = statement.expression;
+    if (!call.arguments[0] || !ts.isStringLiteralLike(call.arguments[0])) {
+      throw new Error(`Expected a literal step expression in ${placeholderFile}`);
+    }
+    return new CucumberExpression(call.arguments[0].text, registry);
+  });
 });
-if (!placeholders.length) throw new Error(`No implementation stubs found in ${placeholderFile}`);
+if (!placeholders.length) throw new Error(`No implementation stubs found in ${placeholderFiles.join(', ')}`);
 
 const generated = '.features-gen/service';
 const files = readdirSync(generated, { recursive: true }).filter(file => file.endsWith('.spec.js')).sort();
