@@ -11,4 +11,5 @@
 | DEC-0007 | Start contractor sign-up with a pre-approved organization | Accepted MVP scope assumption; approval mechanics outside this slice | Human | ONBOARDING-001, ONBOARDING-002 | [DEC-0007](DEC-0007-pre-approved-contractor-sign-up.md) |
 | DEC-0008 | Accept a verified provider email as the contact email | Accepted | Human | AUTH-017, AUTH-018, AUTH-020; AUTH-C11, AUTH-C17 | [DEC-0008](DEC-0008-verified-provider-email-as-contact-email.md) |
 | DEC-0009 | Match the verified contact email to the contractor invitation | Accepted | Human | AUTH-020, AUTH-021, ONBOARDING-003; AUTH-C18 | [DEC-0009](DEC-0009-contractor-invitation-email-match.md) |
-| DEC-0010 | Safe persisted workspace bootstrap boundary | Approved actor and narrow policy direction; database mechanism pending | Requester | DEC-0003; ADR 0003, 0006, 0008; ONBOARDING-001 | [DEC-0010](DEC-0010-safe-persisted-workspace-bootstrap.md)
+| DEC-0010 | Safe persisted workspace bootstrap boundary | Approved actor and narrow policy direction; database mechanism pending | Requester | DEC-0003; ADR 0003, 0006, 0008; ONBOARDING-001 | [DEC-0010](DEC-0010-safe-persisted-workspace-bootstrap.md) |
+| DEC-0012 | Personal dashboard customization and workspace defaults | Proposed | Human | `@id-dashboard-001`–`@id-dashboard-007` | [DEC-0012](DEC-0012-dashboard-customization-scope.md) |

@@ -7,9 +7,36 @@ The repository uses `e2e/features/` for Gherkin behavior contracts. Top-level fe
 | Capability | Outcome | Classification | Origin | Scope status | Specification |
 | --- | --- | --- | --- | --- | --- |
 | App shell | Discover domain areas and view the themed landing page. | Supporting | Existing | Existing draft | [app-shell.feature](app-shell.feature) |
+| Personal dashboard customization | Personalize a workspace dashboard with permission-appropriate widgets while preserving workspace defaults and other users' layouts. | Supporting | Requested | Seven draft scenarios pending human validation; existing-page content inventory remains outside this feature. | [customizable-dashboard.feature](customizable-dashboard.feature), [DEC-0012](../../docs/decisions/DEC-0012-dashboard-customization-scope.md) |
 | Login | Authenticate with a configured social provider and establish the organization access authorized by the current signup or contractor invitation path. | Core | Requested | Social signup, create-or-join paths, verified contact email before membership, and email-based account-linking policy are accepted product behavior. The MVP covers provider login into a contractor invitation; self-service organization setup and cross-provider linking remain outside this slice. No step definitions exist yet; missing steps fail generation. | [login.feature](login.feature), [authentication map](authentication/README.md) |
 | Organization creation | Set up an organization workspace using a type-specific creation path. | Core | Requested | Draft paths for for-profit business, nonprofit, public-sector organization, and other organization; legal/tax details stay conditional on jurisdiction and enabled services | [organization-creation.feature](organizations/organization-creation.feature), [authentication map](authentication/README.md) |
 | Contractor onboarding | Start a contractor engagement onboarding record and surface applicable tasks. | Core | Requested | The U.S. first slice is in scope. The workspace/contracting-business identity boundary is accepted; task contents, detailed required fields, classification decisions/tooling, conditional W-9 collection, and state-specific reporting remain open or out of scope as noted below. | [contractor.feature](onboarding/contractor.feature), [legal boundaries](onboarding/back-end-and-legal.md) |
+| Page display | See existing page content and state-specific information. | Supporting | Requested | 38 draft UI scenarios map 13 current page routes; step definitions throw until the corresponding UI behavior is implemented and page display is validated. | [page-content.feature](page-content.feature), route map below |
+
+## Page-display route map
+
+This map covers current `page.tsx` routes under `apps/web/src/app/`; API routes are excluded. Scenario IDs point to draft page-content checks. Existing related UI specifications are listed where they already assert route content.
+
+| Route | Page-display scenario IDs |
+| --- | --- |
+| `/` (public home) | `@id-page-001` |
+| `/` (workspace home) | `@id-page-002`–`@id-page-003`, `@id-page-021`–`@id-page-022`, `@id-page-036` |
+| `/dashboard` | `@id-page-004`–`@id-page-005`; [test-account-sign-in.feature](test-account-sign-in.feature) |
+| `/login` | `@id-page-006`–`@id-page-007`, `@id-page-034`; [app-shell.feature](app-shell.feature) |
+| `/products` | `@id-page-008`–`@id-page-009`, `@id-page-037`; [app-shell.feature](app-shell.feature) |
+| `/tracking` | `@id-page-010`, `@id-page-038` |
+| `/candidate-offer` | `@id-page-011`–`@id-page-012` |
+| `/candidate-offer/responded` | `@id-page-013` |
+| `/candidate-offer/unavailable` | `@id-page-014` |
+| `/onboarding/contractor` | `@id-page-015`–`@id-page-016`, `@id-page-030`–`@id-page-032`, `@id-page-035`; [contractor.feature](onboarding/contractor.feature) |
+| `/onboarding/organization` | `@id-page-017`, `@id-page-023`; [login.feature](login.feature) |
+| `/onboarding/organization/create` | `@id-page-018`, `@id-page-024`–`@id-page-027`; [organization-creation.feature](organizations/organization-creation.feature), [login.feature](login.feature) |
+| `/onboarding/organization/join` | `@id-page-019`, `@id-page-028`–`@id-page-029`; [login.feature](login.feature) |
+| `/settings/connected-accounts` | `@id-page-020`, `@id-page-033` |
+
+The route inventory contains 13 page routes. The root route has separate public and workspace presentations. Related specifications in the table describe behavior; the `@id-page-*` scenarios are the page-display assertions. The signed-in route and audience assertions remain drafts pending renewed customer-advocate and Product review.
+
+The user-approved scope is existing pages only: route-listed page-content scenarios are web-display contracts. Nested domain Gherkin remains service/domain behavior unless mapped to a listed route; unmatched workflows do not claim website access, and no new ERP screens are implied. `/tracking` is an internal/staff-only specification catalog; customer access must be restricted.
 
 ## Contractor onboarding first-slice status
 
@@ -98,6 +125,7 @@ Lifecycle tags are scenario-level and mutually exclusive: exactly one of `@draft
 - [DEC-0009: Match the verified contact email to the contractor invitation](../../docs/decisions/DEC-0009-contractor-invitation-email-match.md)
 - Organization creation paths and the field boundary are drafted in [organization-creation.feature](organizations/organization-creation.feature).
 - Authentication concerns and canonical auth rules live in [authentication/README.md](authentication/README.md).
+- Dashboard customization policy is proposed in [DEC-0012](../../docs/decisions/DEC-0012-dashboard-customization-scope.md).
 
 ## Next behavior under discussion
 
