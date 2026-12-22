@@ -30,7 +30,22 @@ A widget is a selectable part of the existing dashboard. Names are examples draw
 | WIDGET-001–005 | Filter the default, available choices, saved widgets and queue contents by current access. |
 | WIDGET-006–010 | Keep edits across visits while preserving records, other members' layouts and other workspaces. |
 | WIDGET-011–013 | Check the [proposed default update policy](../../../docs/decisions/DEC-0012-dashboard-customization-scope.md), especially removal of the last widget. |
+| WIDGET-014–016 | Reach widget choices by keyboard and recover after access returns. |
+
+## Navigation and role tasks
+
+The [workspace navigation drafts](workspace-navigation.feature) cover sign-in and Home for members and administrators (NAV-001–003), wrong-account recovery and contractor invitations (NAV-004–005), and the distinction between a preview and the interactive demo (NAV-006).
+
+| Draft | Task | What to check |
+| --- | --- | --- |
+| [JOB-001–003](leave.feature) | Submit, approve and revisit time off | Two employees request the same dates. Verify the right request changes and a former approver cannot act. |
+| [JOB-004–005, JOB-007](paperwork.feature) | Review starter paperwork | Distinguish namesakes, separate submitted and outstanding items and handle a reassigned case. |
+| [JOB-006](paperwork.feature) | Locate a contractor document | Identify the correct task before opening it and use its instructions without marking it complete. |
+| [JOB-008–009](equipment-and-access.feature) | Inspect a laptop request | Distinguish identical quantities by team and recover if the detail disappears. The task ends at inspection. |
+| [JOB-010–011](equipment-and-access.feature) | Grant or revoke a workspace role | Identify a linked account without knowing its ID. Check that other grants survive revocation. |
+
+These examples propose recognizable labels within the viewer’s existing access. Case references, team labels, account lookup and the preview link need human validation. The examples do not authorize a cross-workspace directory or new document permissions. Compare the [live workflow fixtures](../dashboards/README.md) with the separate [interactive demo](../public-demo.feature).
 
 ## Validation
 
-All 29 scenarios are drafts awaiting human validation. The nested files follow the [account landing proposal](../authentication/account-landing.feature) convention. The normal UI glob excludes them. The [page step definitions](../../steps/ui/pages.needs-implementation.steps.ts) are placeholders. Each throws `Needs implementation` when executed directly. The [service selector](../../../scripts/run-service-e2e.mjs) counts these scenarios as pending and excludes them from runnable checks. Successful generation gives no browser coverage. Future browser checks should use separate member sessions and workspace fixtures, with independent record checks for WIDGET-008. The tracking catalog reads feature folders, so it will include Pages and both feature names.
+All 49 scenarios are drafts awaiting human validation. The nested files follow the [account landing proposal](../authentication/account-landing.feature) convention. The normal UI glob excludes them. The [page step definitions](../../steps/ui/pages.needs-implementation.steps.ts) are placeholders. Each throws `Needs implementation` when executed directly. The [service selector](../../../scripts/run-service-e2e.mjs) counts these scenarios as pending and excludes them from runnable checks. Successful generation gives no browser coverage. Future browser checks should use separate member sessions and workspace fixtures, with independent record checks for WIDGET-008. The tracking catalog reads feature folders, so it will include Pages and its feature names.

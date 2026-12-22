@@ -699,3 +699,833 @@ Then("I can choose {string} from the available-widget list", async ({}, arg1: st
   // From: e2e/features/pages/customizable-dashboard.feature:120:7
   throw new Error("Needs implementation");
 });
+
+Given("my personal layout is empty and I can view my own time-off requests", async ({}) => {
+  // Step: Given my personal layout is empty and I can view my own time-off requests
+  // From: e2e/features/pages/customizable-dashboard.feature:126:7
+  throw new Error("Needs implementation");
+});
+
+When("I open the available-widget list from the empty dashboard using the keyboard", async ({}) => {
+  // Step: When I open the available-widget list from the empty dashboard using the keyboard
+  // From: e2e/features/pages/customizable-dashboard.feature:127:7
+  throw new Error("Needs implementation");
+});
+
+When("I choose {string} using the keyboard", async ({}, arg1: string) => {
+  // Step: And I choose "My time off" using the keyboard
+  // From: e2e/features/pages/customizable-dashboard.feature:128:7
+  throw new Error("Needs implementation");
+});
+
+Then("I can reach {string} on my dashboard without a pointer", async ({}, arg1: string) => {
+  // Step: Then I can reach "My time off" on my dashboard without a pointer
+  // From: e2e/features/pages/customizable-dashboard.feature:129:7
+  throw new Error("Needs implementation");
+});
+
+Then("I can tell that the widget was added", async ({}) => {
+  // Step: And I can tell that the widget was added
+  // From: e2e/features/pages/customizable-dashboard.feature:130:7
+  throw new Error("Needs implementation");
+});
+
+Given("I removed {string} from my personal layout before losing review access", async ({}, arg1: string) => {
+  // Step: Given I removed "Equipment approval queue" from my personal layout before losing review access
+  // From: e2e/features/pages/customizable-dashboard.feature:134:7
+  throw new Error("Needs implementation");
+});
+
+Given("no equipment widget or request count is visible to me", async ({}) => {
+  // Step: And no equipment widget or request count is visible to me
+  // From: e2e/features/pages/customizable-dashboard.feature:135:7
+  throw new Error("Needs implementation");
+});
+
+When("my equipment review permission is restored", async ({}) => {
+  // Step: When my equipment review permission is restored
+  // From: e2e/features/pages/customizable-dashboard.feature:136:7
+  throw new Error("Needs implementation");
+});
+
+When("I return to the dashboard with one newly assigned laptop request", async ({}) => {
+  // Step: And I return to the dashboard with one newly assigned laptop request
+  // From: e2e/features/pages/customizable-dashboard.feature:137:7
+  throw new Error("Needs implementation");
+});
+
+Then("the queue remains absent from my personal layout", async ({}) => {
+  // Step: Then the queue remains absent from my personal layout
+  // From: e2e/features/pages/customizable-dashboard.feature:138:7
+  throw new Error("Needs implementation");
+});
+
+Then("I see only the newly assigned laptop request", async ({}) => {
+  // Step: Then I see only the newly assigned laptop request
+  // From: e2e/features/pages/customizable-dashboard.feature:142:7
+  throw new Error("Needs implementation");
+});
+
+Given("my saved {string} was hidden when I lost permission", async ({}, arg1: string) => {
+  // Step: Given my saved "Equipment approval queue" was hidden when I lost permission
+  // From: e2e/features/pages/customizable-dashboard.feature:146:7
+  throw new Error("Needs implementation");
+});
+
+Given("a previously assigned request has since moved to another reviewer", async ({}) => {
+  // Step: And a previously assigned request has since moved to another reviewer
+  // From: e2e/features/pages/customizable-dashboard.feature:147:7
+  throw new Error("Needs implementation");
+});
+
+Then("I can tell whether {string} is already on my dashboard", async ({}, arg1: string) => {
+  // Step: Then I can tell whether "Equipment approval queue" is already on my dashboard
+  // From: e2e/features/pages/customizable-dashboard.feature:150:7
+  throw new Error("Needs implementation");
+});
+
+Then("I can reach the queue from the list without creating a duplicate widget", async ({}) => {
+  // Step: And I can reach the queue from the list without creating a duplicate widget
+  // From: e2e/features/pages/customizable-dashboard.feature:151:7
+  throw new Error("Needs implementation");
+});
+
+Then("the reassigned request is absent from the queue and its count", async ({}) => {
+  // Step: And the reassigned request is absent from the queue and its count
+  // From: e2e/features/pages/customizable-dashboard.feature:152:7
+  throw new Error("Needs implementation");
+});
+
+// workspace-navigation.feature
+
+Given("my verified employee account has dashboard access in {string} without administrator access", async ({}, arg1: string) => {
+  // Step: Given my verified employee account has dashboard access in "Harbor Works" without administrator access
+  // From: e2e/features/pages/workspace-navigation.feature:8:5
+  throw new Error("Needs implementation");
+});
+
+Given("I have no active session or pending invitation", async ({}) => {
+  // Step: And I have no active session or pending invitation
+  // From: e2e/features/pages/workspace-navigation.feature:9:5
+  throw new Error("Needs implementation");
+});
+
+When("I visit the {string} dashboard and follow its sign-in link", async ({}, arg1: string) => {
+  // Step: When I visit the "Harbor Works" dashboard and follow its sign-in link
+  // From: e2e/features/pages/workspace-navigation.feature:10:5
+  throw new Error("Needs implementation");
+});
+
+When("I finish signing in with my employee account", async ({}) => {
+  // Step: And I finish signing in with my employee account
+  // From: e2e/features/pages/workspace-navigation.feature:11:5
+  throw new Error("Needs implementation");
+});
+
+Then("I reach my dashboard in {string} without signing in again", async ({}, arg1: string) => {
+  // Step: Then I reach my dashboard in "Harbor Works" without signing in again
+  // From: e2e/features/pages/workspace-navigation.feature:12:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see my work profile without workspace administration actions", async ({}) => {
+  // Step: And I see my work profile without workspace administration actions
+  // From: e2e/features/pages/workspace-navigation.feature:13:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am reviewing an assigned equipment request in {string} as a non-administrator", async ({}, arg1: string) => {
+  // Step: Given I am reviewing an assigned equipment request in "Harbor Works" as a non-administrator
+  // From: e2e/features/pages/workspace-navigation.feature:17:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} from the request details", async ({}, arg1: string) => {
+  // Step: When I follow "Wyatt home" from the request details
+  // From: e2e/features/pages/workspace-navigation.feature:18:5
+  throw new Error("Needs implementation");
+});
+
+Then("I return to my {string} dashboard with the equipment queue in view", async ({}, arg1: string) => {
+  // Step: Then I return to my "Harbor Works" dashboard with the equipment queue in view
+  // From: e2e/features/pages/workspace-navigation.feature:19:5
+  throw new Error("Needs implementation");
+});
+
+Then("the request is still awaiting my review", async ({}) => {
+  // Step: And the request is still awaiting my review
+  // From: e2e/features/pages/workspace-navigation.feature:20:5
+  throw new Error("Needs implementation");
+});
+
+Then("I have no access to workspace role management", async ({}) => {
+  // Step: And I have no access to workspace role management
+  // From: e2e/features/pages/workspace-navigation.feature:21:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am the initial administrator viewing the {string} overview", async ({}, arg1: string) => {
+  // Step: Given I am the initial administrator viewing the "Harbor Works" overview
+  // From: e2e/features/pages/workspace-navigation.feature:25:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} from the overview", async ({}, arg1: string) => {
+  // Step: When I follow "Manage workspace roles" from the overview
+  // From: e2e/features/pages/workspace-navigation.feature:26:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see active role assignments for {string}", async ({}, arg1: string) => {
+  // Step: Then I see active role assignments for "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:27:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} from workspace roles", async ({}, arg1: string) => {
+  // Step: When I follow "Dashboard" from workspace roles
+  // From: e2e/features/pages/workspace-navigation.feature:28:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} from my administrator dashboard", async ({}, arg1: string) => {
+  // Step: And I follow "Wyatt home" from my administrator dashboard
+  // From: e2e/features/pages/workspace-navigation.feature:29:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see the {string} overview with its jurisdiction and dashboard link", async ({}, arg1: string) => {
+  // Step: Then I see the "Harbor Works" overview with its jurisdiction and dashboard link
+  // From: e2e/features/pages/workspace-navigation.feature:30:5
+  throw new Error("Needs implementation");
+});
+
+Given("my current account has no access to {string}", async ({}, arg1: string) => {
+  // Step: Given my current account has no access to "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:34:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow a saved {string} dashboard link", async ({}, arg1: string) => {
+  // Step: When I follow a saved "Harbor Works" dashboard link
+  // From: e2e/features/pages/workspace-navigation.feature:35:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see that access is unavailable without any workspace records or counts", async ({}) => {
+  // Step: Then I see that access is unavailable without any workspace records or counts
+  // From: e2e/features/pages/workspace-navigation.feature:36:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can switch accounts from the access message", async ({}) => {
+  // Step: And I can switch accounts from the access message
+  // From: e2e/features/pages/workspace-navigation.feature:37:5
+  throw new Error("Needs implementation");
+});
+
+When("I sign in with a verified employee account linked to {string}", async ({}, arg1: string) => {
+  // Step: When I sign in with a verified employee account linked to "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:38:5
+  throw new Error("Needs implementation");
+});
+
+Then("I reach that employee's {string} dashboard", async ({}, arg1: string) => {
+  // Step: Then I reach that employee's "Harbor Works" dashboard
+  // From: e2e/features/pages/workspace-navigation.feature:39:5
+  throw new Error("Needs implementation");
+});
+
+Given("I have a valid unused contractor invitation for {string}", async ({}, arg1: string) => {
+  // Step: Given I have a valid unused contractor invitation for "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:43:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow the invitation and sign in with its matching verified email", async ({}) => {
+  // Step: When I follow the invitation and sign in with its matching verified email
+  // From: e2e/features/pages/workspace-navigation.feature:44:5
+  throw new Error("Needs implementation");
+});
+
+Then("I reach the invited contractor onboarding in {string}", async ({}, arg1: string) => {
+  // Step: Then I reach the invited contractor onboarding in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:45:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} from contractor onboarding", async ({}, arg1: string) => {
+  // Step: When I follow "Open my dashboard" from contractor onboarding
+  // From: e2e/features/pages/workspace-navigation.feature:46:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see my engagement in {string} without administrator actions", async ({}, arg1: string) => {
+  // Step: Then I see my engagement in "Harbor Works" without administrator actions
+  // From: e2e/features/pages/workspace-navigation.feature:47:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can return to that engagement through {string}", async ({}, arg1: string) => {
+  // Step: And I can return to that engagement through "Onboarding"
+  // From: e2e/features/pages/workspace-navigation.feature:48:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am using the line manager test account on the sample dashboard", async ({}) => {
+  // Step: Given I am using the line manager test account on the sample dashboard
+  // From: e2e/features/pages/workspace-navigation.feature:52:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow {string} using the keyboard", async ({}, arg1: string) => {
+  // Step: When I follow "Sample work" using the keyboard
+  // From: e2e/features/pages/workspace-navigation.feature:53:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can tell that the listed requests are examples", async ({}) => {
+  // Step: Then I can tell that the listed requests are examples
+  // From: e2e/features/pages/workspace-navigation.feature:54:5
+  throw new Error("Needs implementation");
+});
+
+Then("the preview offers no action that changes a live request", async ({}) => {
+  // Step: And the preview offers no action that changes a live request
+  // From: e2e/features/pages/workspace-navigation.feature:55:5
+  throw new Error("Needs implementation");
+});
+
+When("I follow the time-off demo link from the preview", async ({}) => {
+  // Step: When I follow the time-off demo link from the preview
+  // From: e2e/features/pages/workspace-navigation.feature:56:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can submit a sample request and switch to the manager view", async ({}) => {
+  // Step: Then I can submit a sample request and switch to the manager view
+  // From: e2e/features/pages/workspace-navigation.feature:57:5
+  throw new Error("Needs implementation");
+});
+
+// leave.feature
+
+Given("I am reviewing my assigned time-off requests as a line manager in {string}", async ({}, arg1: string) => {
+  // Step: Given I am reviewing my assigned time-off requests as a line manager in "Harbor Works"
+  // From: e2e/features/pages/leave.feature:7:5
+  throw new Error("Needs implementation");
+});
+
+Given("{string} and {string} both requested paid time off for April 12 and 13, 2027", async ({}, arg1: string, arg2: string) => {
+  // Step: And "Avery Chen" and "Sam Rivera" both requested paid time off for April 12 and 13, 2027
+  // From: e2e/features/pages/leave.feature:8:5
+  throw new Error("Needs implementation");
+});
+
+Given("both requests are assigned to me while a third is assigned to another manager", async ({}) => {
+  // Step: And both requests are assigned to me while a third is assigned to another manager
+  // From: e2e/features/pages/leave.feature:9:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the assigned time-off queue on my dashboard", async ({}) => {
+  // Step: When I open the assigned time-off queue on my dashboard
+  // From: e2e/features/pages/leave.feature:10:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see separate pending requests labeled {string} and {string} for those dates", async ({}, arg1: string, arg2: string) => {
+  // Step: Then I see separate pending requests labeled "Avery Chen" and "Sam Rivera" for those dates
+  // From: e2e/features/pages/leave.feature:11:5
+  throw new Error("Needs implementation");
+});
+
+Then("I do not see requests assigned to a different manager", async ({}) => {
+  // Step: And I do not see requests assigned to a different manager
+  // From: e2e/features/pages/leave.feature:12:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the request for {string}", async ({}, arg1: string) => {
+  // Step: When I open the request for "Avery Chen"
+  // From: e2e/features/pages/leave.feature:13:5
+  throw new Error("Needs implementation");
+});
+
+Then("the pending request identifies {string}, paid time off and April 12 and 13, 2027", async ({}, arg1: string) => {
+  // Step: Then the pending request identifies "Avery Chen", paid time off and April 12 and 13, 2027
+  // From: e2e/features/pages/leave.feature:14:5
+  throw new Error("Needs implementation");
+});
+
+When("I approve Avery's request", async ({}) => {
+  // Step: When I approve Avery's request
+  // From: e2e/features/pages/leave.feature:15:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see confirmation that Avery's request was approved", async ({}) => {
+  // Step: Then I see confirmation that Avery's request was approved
+  // From: e2e/features/pages/leave.feature:16:5
+  throw new Error("Needs implementation");
+});
+
+Then("only the request for {string} remains in my pending queue", async ({}, arg1: string) => {
+  // Step: And only the request for "Sam Rivera" remains in my pending queue
+  // From: e2e/features/pages/leave.feature:17:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am signed in as an employee with paid time-off access", async ({}) => {
+  // Step: Given I am signed in as an employee with paid time-off access
+  // From: e2e/features/pages/leave.feature:21:5
+  throw new Error("Needs implementation");
+});
+
+Given("another employee has a pending request for April 12 and 13, 2027", async ({}) => {
+  // Step: And another employee has a pending request for April 12 and 13, 2027
+  // From: e2e/features/pages/leave.feature:22:5
+  throw new Error("Needs implementation");
+});
+
+Given("my manager reviews my paid time-off requests", async ({}) => {
+  // Step: And my manager reviews my paid time-off requests
+  // From: e2e/features/pages/leave.feature:23:5
+  throw new Error("Needs implementation");
+});
+
+When("I submit a request under {string} for April 12 and 13, 2027", async ({}, arg1: string) => {
+  // Step: When I submit a request under "paid-time-off" for April 12 and 13, 2027
+  // From: e2e/features/pages/leave.feature:24:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see my request for those dates awaiting review", async ({}) => {
+  // Step: Then I see my request for those dates awaiting review
+  // From: e2e/features/pages/leave.feature:25:5
+  throw new Error("Needs implementation");
+});
+
+When("my manager approves my request", async ({}) => {
+  // Step: When my manager approves my request
+  // From: e2e/features/pages/leave.feature:26:5
+  throw new Error("Needs implementation");
+});
+
+When("I return to my employee dashboard", async ({}) => {
+  // Step: And I return to my employee dashboard
+  // From: e2e/features/pages/leave.feature:27:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see my April 12 and 13, 2027 request marked approved", async ({}) => {
+  // Step: Then I see my April 12 and 13, 2027 request marked approved
+  // From: e2e/features/pages/leave.feature:28:5
+  throw new Error("Needs implementation");
+});
+
+Then("the approved request still shows the {string} policy", async ({}, arg1: string) => {
+  // Step: And the approved request still shows the "paid-time-off" policy
+  // From: e2e/features/pages/leave.feature:29:5
+  throw new Error("Needs implementation");
+});
+
+Then("I do not see another employee's request", async ({}) => {
+  // Step: And I do not see another employee's request
+  // From: e2e/features/pages/leave.feature:30:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am the assigned approver for a pending paid time-off request", async ({}) => {
+  // Step: And I am the assigned approver for a pending paid time-off request
+  // From: e2e/features/pages/leave.feature:35:5
+  throw new Error("Needs implementation");
+});
+
+When("I open that request from my dashboard", async ({}) => {
+  // Step: When I open that request from my dashboard
+  // From: e2e/features/pages/leave.feature:36:5
+  throw new Error("Needs implementation");
+});
+
+When("the request is reassigned before I approve it", async ({}) => {
+  // Step: And the request is reassigned before I approve it
+  // From: e2e/features/pages/leave.feature:37:5
+  throw new Error("Needs implementation");
+});
+
+When("I try to approve the request", async ({}) => {
+  // Step: And I try to approve the request
+  // From: e2e/features/pages/leave.feature:38:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see that Wyatt could not approve the request because it is no longer assigned to me", async ({}) => {
+  // Step: Then I see that Wyatt could not approve the request because it is no longer assigned to me
+  // From: e2e/features/pages/leave.feature:39:5
+  throw new Error("Needs implementation");
+});
+
+Then("I do not see confirmation that the request was approved", async ({}) => {
+  // Step: And I do not see confirmation that the request was approved
+  // From: e2e/features/pages/leave.feature:40:5
+  throw new Error("Needs implementation");
+});
+
+Then("the request no longer appears in my assigned pending queue", async ({}) => {
+  // Step: And the request no longer appears in my assigned pending queue
+  // From: e2e/features/pages/leave.feature:41:5
+  throw new Error("Needs implementation");
+});
+
+Then("the new approver still sees the request awaiting a decision", async ({}) => {
+  // Step: And the new approver still sees the request awaiting a decision
+  // From: e2e/features/pages/leave.feature:42:5
+  throw new Error("Needs implementation");
+});
+
+// paperwork.feature
+
+Given("my assigned HR cases are {string} in {string} and {string} in {string}", async ({}, arg1: string, arg2: string, arg3: string, arg4: string) => {
+  // Step: Given my assigned HR cases are "Avery Chen" in "Case 41" and "Avery Chen" in "Case 42"
+  // From: e2e/features/pages/paperwork.feature:7:5
+  throw new Error("Needs implementation");
+});
+
+Given("both cases require proof of training while {string} belongs to another reviewer", async ({}, arg1: string) => {
+  // Step: And both cases require proof of training while "Case 43" belongs to another reviewer
+  // From: e2e/features/pages/paperwork.feature:8:5
+  throw new Error("Needs implementation");
+});
+
+When("I open my assigned paperwork queue", async ({}) => {
+  // Step: When I open my assigned paperwork queue
+  // From: e2e/features/pages/paperwork.feature:9:5
+  throw new Error("Needs implementation");
+});
+
+Then("each in-scope item identifies its starter and case reference", async ({}) => {
+  // Step: Then each in-scope item identifies its starter and case reference
+  // From: e2e/features/pages/paperwork.feature:10:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can open {string} directly from its queue entry", async ({}, arg1: string) => {
+  // Step: And I can open "Case 42" directly from its queue entry
+  // From: e2e/features/pages/paperwork.feature:11:5
+  throw new Error("Needs implementation");
+});
+
+Then("cases outside my granted scope are absent", async ({}) => {
+  // Step: And cases outside my granted scope are absent
+  // From: e2e/features/pages/paperwork.feature:12:5
+  throw new Error("Needs implementation");
+});
+
+Given("I can review the submitted evidence for {string}", async ({}, arg1: string) => {
+  // Step: Given I can review the submitted evidence for "Case 42"
+  // From: e2e/features/pages/paperwork.feature:16:5
+  throw new Error("Needs implementation");
+});
+
+Given("{string} has a submitted training certificate and an outstanding safety checklist", async ({}, arg1: string) => {
+  // Step: And "Case 42" has a submitted training certificate and an outstanding safety checklist
+  // From: e2e/features/pages/paperwork.feature:17:5
+  throw new Error("Needs implementation");
+});
+
+When("I open {string} from my assigned paperwork queue", async ({}, arg1: string) => {
+  // Step: When I open "Case 42" from my assigned paperwork queue
+  // From: e2e/features/pages/paperwork.feature:18:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see the submitted training certificate with its authorized evidence reference", async ({}) => {
+  // Step: Then I see the submitted training certificate with its authorized evidence reference
+  // From: e2e/features/pages/paperwork.feature:19:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see the safety checklist listed as outstanding", async ({}) => {
+  // Step: And I see the safety checklist listed as outstanding
+  // From: e2e/features/pages/paperwork.feature:20:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see no evidence from another starter's case", async ({}) => {
+  // Step: And I see no evidence from another starter's case
+  // From: e2e/features/pages/paperwork.feature:21:5
+  throw new Error("Needs implementation");
+});
+
+Given("my outstanding contractor tasks cover {string} and {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: Given my outstanding contractor tasks cover "Site safety" and "Equipment care"
+  // From: e2e/features/pages/paperwork.feature:25:5
+  throw new Error("Needs implementation");
+});
+
+Given("another contractor has a similar task outside my access", async ({}) => {
+  // Step: And another contractor has a similar task outside my access
+  // From: e2e/features/pages/paperwork.feature:26:5
+  throw new Error("Needs implementation");
+});
+
+When("I view my contractor checklist", async ({}) => {
+  // Step: When I view my contractor checklist
+  // From: e2e/features/pages/paperwork.feature:27:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can distinguish {string} from {string} before opening either task", async ({}, arg1: string, arg2: string) => {
+  // Step: Then I can distinguish "Site safety" from "Equipment care" before opening either task
+  // From: e2e/features/pages/paperwork.feature:28:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the {string} task", async ({}, arg1: string) => {
+  // Step: When I open the "Site safety" task
+  // From: e2e/features/pages/paperwork.feature:29:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can identify its engagement and assigned document references", async ({}) => {
+  // Step: Then I can identify its engagement and assigned document references
+  // From: e2e/features/pages/paperwork.feature:30:5
+  throw new Error("Needs implementation");
+});
+
+Then("the instructions identify where to find {string} using its document reference", async ({}, arg1: string) => {
+  // Step: And the instructions identify where to find "Site safety handbook" using its document reference
+  // From: e2e/features/pages/paperwork.feature:31:5
+  throw new Error("Needs implementation");
+});
+
+Then("the task remains outstanding when opened", async ({}) => {
+  // Step: And the task remains outstanding when opened
+  // From: e2e/features/pages/paperwork.feature:32:5
+  throw new Error("Needs implementation");
+});
+
+Then("the other contractor's task is absent", async ({}) => {
+  // Step: And the other contractor's task is absent
+  // From: e2e/features/pages/paperwork.feature:33:5
+  throw new Error("Needs implementation");
+});
+
+Given("I saved a link to {string} while I was its assigned HR reviewer", async ({}, arg1: string) => {
+  // Step: Given I saved a link to "Case 42" while I was its assigned HR reviewer
+  // From: e2e/features/pages/paperwork.feature:37:5
+  throw new Error("Needs implementation");
+});
+
+Given("{string} has since been assigned to someone else", async ({}, arg1: string) => {
+  // Step: And "Case 42" has since been assigned to someone else
+  // From: e2e/features/pages/paperwork.feature:38:5
+  throw new Error("Needs implementation");
+});
+
+When("I reopen the saved paperwork link", async ({}) => {
+  // Step: When I reopen the saved paperwork link
+  // From: e2e/features/pages/paperwork.feature:39:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see a clear unavailable message without restricted paperwork details", async ({}) => {
+  // Step: Then I see a clear unavailable message without restricted paperwork details
+  // From: e2e/features/pages/paperwork.feature:40:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can return to my assigned paperwork queue", async ({}) => {
+  // Step: And I can return to my assigned paperwork queue
+  // From: e2e/features/pages/paperwork.feature:41:5
+  throw new Error("Needs implementation");
+});
+
+Then("{string} is absent from that queue", async ({}, arg1: string) => {
+  // Step: And "Case 42" is absent from that queue
+  // From: e2e/features/pages/paperwork.feature:42:5
+  throw new Error("Needs implementation");
+});
+
+// equipment-and-access.feature
+
+Given("I am signed in as an equipment reviewer in {string}", async ({}, arg1: string) => {
+  // Step: Given I am signed in as an equipment reviewer in "Harbor Works"
+  // From: e2e/features/pages/equipment-and-access.feature:7:5
+  throw new Error("Needs implementation");
+});
+
+Given("{string} and {string} have each requested two laptops for my review", async ({}, arg1: string, arg2: string) => {
+  // Step: And "Field Operations" and "Support" have each requested two laptops for my review
+  // From: e2e/features/pages/equipment-and-access.feature:8:5
+  throw new Error("Needs implementation");
+});
+
+Given("the field laptops are for {string} at {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: And the field laptops are for "Site surveys" at "North depot"
+  // From: e2e/features/pages/equipment-and-access.feature:9:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the equipment approval queue on my dashboard", async ({}) => {
+  // Step: When I open the equipment approval queue on my dashboard
+  // From: e2e/features/pages/equipment-and-access.feature:10:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can identify the two laptop requests by team before opening either one", async ({}) => {
+  // Step: Then I can identify the two laptop requests by team before opening either one
+  // From: e2e/features/pages/equipment-and-access.feature:11:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the laptop request for the {string} team", async ({}, arg1: string) => {
+  // Step: When I open the laptop request for the "Field Operations" team
+  // From: e2e/features/pages/equipment-and-access.feature:12:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see two laptops for {string} at {string} for {string}", async ({}, arg1: string, arg2: string, arg3: string) => {
+  // Step: Then I see two laptops for "Field Operations" at "North depot" for "Site surveys"
+  // From: e2e/features/pages/equipment-and-access.feature:13:5
+  throw new Error("Needs implementation");
+});
+
+Then("the equipment decision is still pending", async ({}) => {
+  // Step: And the equipment decision is still pending
+  // From: e2e/features/pages/equipment-and-access.feature:14:5
+  throw new Error("Needs implementation");
+});
+
+Given("an equipment request assigned to me is listed in my approval queue", async ({}) => {
+  // Step: And an equipment request assigned to me is listed in my approval queue
+  // From: e2e/features/pages/equipment-and-access.feature:19:5
+  throw new Error("Needs implementation");
+});
+
+Given("that request becomes unavailable before I open its details", async ({}) => {
+  // Step: And that request becomes unavailable before I open its details
+  // From: e2e/features/pages/equipment-and-access.feature:20:5
+  throw new Error("Needs implementation");
+});
+
+When("I open the assigned request", async ({}) => {
+  // Step: When I open the assigned request
+  // From: e2e/features/pages/equipment-and-access.feature:21:5
+  throw new Error("Needs implementation");
+});
+
+Then("I am told that the equipment request is unavailable", async ({}) => {
+  // Step: Then I am told that the equipment request is unavailable
+  // From: e2e/features/pages/equipment-and-access.feature:22:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see no restricted request details", async ({}) => {
+  // Step: And I see no restricted request details
+  // From: e2e/features/pages/equipment-and-access.feature:23:5
+  throw new Error("Needs implementation");
+});
+
+When("I return to the equipment queue from the message", async ({}) => {
+  // Step: When I return to the equipment queue from the message
+  // From: e2e/features/pages/equipment-and-access.feature:24:5
+  throw new Error("Needs implementation");
+});
+
+Then("the unavailable request is absent from the queue", async ({}) => {
+  // Step: Then the unavailable request is absent from the queue
+  // From: e2e/features/pages/equipment-and-access.feature:25:5
+  throw new Error("Needs implementation");
+});
+
+Given("I am the initial administrator of {string}", async ({}, arg1: string) => {
+  // Step: Given I am the initial administrator of "Harbor Works"
+  // From: e2e/features/pages/equipment-and-access.feature:29:5
+  throw new Error("Needs implementation");
+});
+
+Given("two linked workforce accounts named {string} belong to different teams", async ({}, arg1: string) => {
+  // Step: And two linked workforce accounts named "Alex Lee" belong to different teams
+  // From: e2e/features/pages/equipment-and-access.feature:30:5
+  throw new Error("Needs implementation");
+});
+
+Given("I know the intended reviewer works in {string} but do not know their account ID", async ({}, arg1: string) => {
+  // Step: And I know the intended reviewer works in "Field Operations" but do not know their account ID
+  // From: e2e/features/pages/equipment-and-access.feature:31:5
+  throw new Error("Needs implementation");
+});
+
+When("I look up {string} in workspace role settings", async ({}, arg1: string) => {
+  // Step: When I look up "Alex Lee" in workspace role settings
+  // From: e2e/features/pages/equipment-and-access.feature:32:5
+  throw new Error("Needs implementation");
+});
+
+Then("I can distinguish the linked accounts by team without seeing accounts from another workspace", async ({}) => {
+  // Step: Then I can distinguish the linked accounts by team without seeing accounts from another workspace
+  // From: e2e/features/pages/equipment-and-access.feature:33:5
+  throw new Error("Needs implementation");
+});
+
+When("I grant the equipment reviewer role to {string} in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: When I grant the equipment reviewer role to "Alex Lee" in "Field Operations"
+  // From: e2e/features/pages/equipment-and-access.feature:34:5
+  throw new Error("Needs implementation");
+});
+
+Then("I see the active grant for that account alone after reopening workspace roles", async ({}) => {
+  // Step: Then I see the active grant for that account alone after reopening workspace roles
+  // From: e2e/features/pages/equipment-and-access.feature:35:5
+  throw new Error("Needs implementation");
+});
+
+Given("the member {string} has the equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: And the member "reviewer@example.test" has the equipment reviewer role in "Harbor Works"
+  // From: e2e/features/pages/equipment-and-access.feature:40:5
+  throw new Error("Needs implementation");
+});
+
+Given("another linked member holds the same equipment reviewer role", async ({}) => {
+  // Step: And another linked member holds the same equipment reviewer role
+  // From: e2e/features/pages/equipment-and-access.feature:41:5
+  throw new Error("Needs implementation");
+});
+
+Given("{string} also holds the employee role", async ({}, arg1: string) => {
+  // Step: And "reviewer@example.test" also holds the employee role
+  // From: e2e/features/pages/equipment-and-access.feature:42:5
+  throw new Error("Needs implementation");
+});
+
+When("I revoke the equipment reviewer role from {string}", async ({}, arg1: string) => {
+  // Step: When I revoke the equipment reviewer role from "reviewer@example.test"
+  // From: e2e/features/pages/equipment-and-access.feature:43:5
+  throw new Error("Needs implementation");
+});
+
+Then("I receive confirmation that the equipment reviewer role was revoked", async ({}) => {
+  // Step: Then I receive confirmation that the equipment reviewer role was revoked
+  // From: e2e/features/pages/equipment-and-access.feature:44:5
+  throw new Error("Needs implementation");
+});
+
+Then("that member no longer has the equipment reviewer role in {string}", async ({}, arg1: string) => {
+  // Step: And that member no longer has the equipment reviewer role in "Harbor Works"
+  // From: e2e/features/pages/equipment-and-access.feature:45:5
+  throw new Error("Needs implementation");
+});
+
+Then("the other member retains the equipment reviewer role", async ({}) => {
+  // Step: And the other member retains the equipment reviewer role
+  // From: e2e/features/pages/equipment-and-access.feature:46:5
+  throw new Error("Needs implementation");
+});
+
+Then("the employee role for {string} remains active", async ({}, arg1: string) => {
+  // Step: And the employee role for "reviewer@example.test" remains active
+  // From: e2e/features/pages/equipment-and-access.feature:47:5
+  throw new Error("Needs implementation");
+});

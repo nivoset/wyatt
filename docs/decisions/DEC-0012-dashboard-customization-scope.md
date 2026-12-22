@@ -12,7 +12,7 @@ A member can change which widgets appear for their account in the current worksp
 
 The proposal says “I recommend that changing workspace defaults does not overwrite existing personal layouts.” WIDGET-011–013 illustrate that recommendation. Members who have never customized follow the latest default. After an edit, a member keeps their own layout even if they remove the last widget. They may miss newly recommended widgets. Replacing every layout would distribute changes immediately but discard personal choices.
 
-Human validation is still needed for this policy, including whether an empty layout counts as a choice. Who may edit defaults, how to return to the default and what happens when a lost permission returns remain open. No new role, settings page or business workflow is specified.
+Human validation is still needed for this policy, including whether an empty layout counts as a choice. WIDGET-015 proposes respecting an explicit removal after access returns. WIDGET-016 covers a widget hidden solely by permission loss. The member can discover its current state and reach the queue without duplicating it. Whether that widget reappears automatically remains open, as do who may edit defaults and how to return to the default. No new role, settings page or business workflow is specified.
 
 ## Related contracts
 
