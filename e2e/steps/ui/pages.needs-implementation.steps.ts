@@ -1008,6 +1008,132 @@ Then("I can submit a sample request and switch to the manager view", async ({}) 
   throw new Error("Needs implementation");
 });
 
+Given("I am signed in as an employee with dashboard access but no role management permission in {string}", async ({}, arg1: string) => {
+  // Step: Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:63:7
+  throw new Error("Needs implementation");
+});
+
+Given("{string} has active role assignments", async ({}, arg1: string) => {
+  // Step: And "Harbor Works" has active role assignments
+  // From: e2e/features/pages/workspace-navigation.feature:64:7
+  throw new Error("Needs implementation");
+});
+
+When("I open {string} directly in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: When I open "/settings/workspace-roles" directly in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:65:7
+  throw new Error("Needs implementation");
+});
+
+Then("I see that workspace roles are unavailable to me", async ({}) => {
+  // Step: Then I see that workspace roles are unavailable to me
+  // From: e2e/features/pages/workspace-navigation.feature:66:7
+  throw new Error("Needs implementation");
+});
+
+Then("I see no linked account details, role assignments, grant form or revoke controls", async ({}) => {
+  // Step: And I see no linked account details, role assignments, grant form or revoke controls
+  // From: e2e/features/pages/workspace-navigation.feature:67:7
+  throw new Error("Needs implementation");
+});
+
+Given("the linked employee {string} has no equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: And the linked employee "Sam Rivera" has no equipment reviewer role in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:72:7
+  throw new Error("Needs implementation");
+});
+
+When("I submit a request to grant {string} the equipment reviewer role directly", async ({}, arg1: string) => {
+  // Step: When I submit a request to grant "Sam Rivera" the equipment reviewer role directly
+  // From: e2e/features/pages/workspace-navigation.feature:73:7
+  throw new Error("Needs implementation");
+});
+
+Then("the role change is denied without disclosing any assignments", async ({}) => {
+  // Step: Then the role change is denied without disclosing any assignments
+  // From: e2e/features/pages/workspace-navigation.feature:74:7
+  throw new Error("Needs implementation");
+});
+
+Then("an authorized administrator still sees no equipment reviewer grant for {string}", async ({}, arg1: string) => {
+  // Step: And an authorized administrator still sees no equipment reviewer grant for "Sam Rivera"
+  // From: e2e/features/pages/workspace-navigation.feature:75:7
+  throw new Error("Needs implementation");
+});
+
+Given("the linked employee {string} holds the equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: And the linked employee "Sam Rivera" holds the equipment reviewer role in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:80:7
+  throw new Error("Needs implementation");
+});
+
+When("I submit a request to revoke the equipment reviewer role from {string} directly", async ({}, arg1: string) => {
+  // Step: When I submit a request to revoke the equipment reviewer role from "Sam Rivera" directly
+  // From: e2e/features/pages/workspace-navigation.feature:81:7
+  throw new Error("Needs implementation");
+});
+
+Then("an authorized administrator still sees the active equipment reviewer grant for {string}", async ({}, arg1: string) => {
+  // Step: And an authorized administrator still sees the active equipment reviewer grant for "Sam Rivera"
+  // From: e2e/features/pages/workspace-navigation.feature:83:7
+  throw new Error("Needs implementation");
+});
+
+Given("I have opened workspace roles with permission to manage {string}", async ({}, arg1: string) => {
+  // Step: Given I have opened workspace roles with permission to manage "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:87:7
+  throw new Error("Needs implementation");
+});
+
+Given("I have selected an active equipment reviewer grant for {string} to revoke", async ({}, arg1: string) => {
+  // Step: And I have selected an active equipment reviewer grant for "Sam Rivera" to revoke
+  // From: e2e/features/pages/workspace-navigation.feature:88:7
+  throw new Error("Needs implementation");
+});
+
+Given("I lose permission to manage roles while the panel is open", async ({}) => {
+  // Step: And I lose permission to manage roles while the panel is open
+  // From: e2e/features/pages/workspace-navigation.feature:89:7
+  throw new Error("Needs implementation");
+});
+
+When("I submit the revocation from the open panel", async ({}) => {
+  // Step: When I submit the revocation from the open panel
+  // From: e2e/features/pages/workspace-navigation.feature:90:7
+  throw new Error("Needs implementation");
+});
+
+Given("I have been denied access to workspace roles in {string}", async ({}, arg1: string) => {
+  // Step: And I have been denied access to workspace roles in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:98:7
+  throw new Error("Needs implementation");
+});
+
+When("I follow the return link from the role access message", async ({}) => {
+  // Step: When I follow the return link from the role access message
+  // From: e2e/features/pages/workspace-navigation.feature:99:7
+  throw new Error("Needs implementation");
+});
+
+Given("I can manage roles in {string} but have only employee access in {string}", async ({}, arg1: string, arg2: string) => {
+  // Step: Given I can manage roles in "Harbor Works" but have only employee access in "Pine Studio"
+  // From: e2e/features/pages/workspace-navigation.feature:105:7
+  throw new Error("Needs implementation");
+});
+
+When("I return to workspace roles in {string}", async ({}, arg1: string) => {
+  // Step: When I return to workspace roles in "Harbor Works"
+  // From: e2e/features/pages/workspace-navigation.feature:110:7
+  throw new Error("Needs implementation");
+});
+
+Then("I can manage the assignments for {string} alone", async ({}, arg1: string) => {
+  // Step: Then I can manage the assignments for "Harbor Works" alone
+  // From: e2e/features/pages/workspace-navigation.feature:111:7
+  throw new Error("Needs implementation");
+});
+
 // leave.feature
 
 Given("I am reviewing my assigned time-off requests as a line manager in {string}", async ({}, arg1: string) => {

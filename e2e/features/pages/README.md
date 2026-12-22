@@ -46,6 +46,12 @@ The [workspace navigation drafts](workspace-navigation.feature) cover sign-in an
 
 These examples propose recognizable labels within the viewer’s existing access. Case references, team labels, account lookup and the preview link need human validation. The examples do not authorize a cross-workspace directory or new document permissions. Compare the [live workflow fixtures](../dashboards/README.md) with the separate [interactive demo](../public-demo.feature).
 
+## Workspace role access
+
+The [role access scenarios](workspace-navigation.feature) cover direct visits by non-administrators (NAV-007), denied grants and revocations (NAV-008–009), loss of authority while a panel is open (NAV-010), dashboard recovery (NAV-011) and administration scoped to one workspace (NAV-012).
+
+For NAV-008–010, check the saved assignment in a separate authorized session after the denial. Use a valid linked account and role so invalid input cannot explain the rejection. NAV-010 assumes a change in effective permissions without specifying how administrator access is withdrawn.
+
 ## Validation
 
-All 49 scenarios are drafts awaiting human validation. The nested files follow the [account landing proposal](../authentication/account-landing.feature) convention. The normal UI glob excludes them. The [page step definitions](../../steps/ui/pages.needs-implementation.steps.ts) are placeholders. Each throws `Needs implementation` when executed directly. The [service selector](../../../scripts/run-service-e2e.mjs) counts these scenarios as pending and excludes them from runnable checks. Successful generation gives no browser coverage. Future browser checks should use separate member sessions and workspace fixtures, with independent record checks for WIDGET-008. The tracking catalog reads feature folders, so it will include Pages and its feature names.
+All 55 scenarios are drafts awaiting human validation. The nested files follow the [account landing proposal](../authentication/account-landing.feature) convention. The normal UI glob excludes them. The [page step definitions](../../steps/ui/pages.needs-implementation.steps.ts) are placeholders. Each throws `Needs implementation` when executed directly. The [service selector](../../../scripts/run-service-e2e.mjs) counts these scenarios as pending and excludes them from runnable checks. Successful generation gives no browser coverage. Future browser checks should use separate member sessions and workspace fixtures, with independent record checks for WIDGET-008. The tracking catalog reads feature folders, so it will include Pages and its feature names.

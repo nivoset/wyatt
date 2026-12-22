@@ -55,3 +55,57 @@ Feature: Reach my work and return to it without changing workspace
     And the preview offers no action that changes a live request
     When I follow the time-off demo link from the preview
     Then I can submit a sample request and switch to the manager view
+
+  Rule: Only members authorized to manage roles in the current workspace can view or change assignments
+
+    @id-nav-007 @draft @needs-human-validation @category-supporting
+    Scenario: Deny a direct visit to workspace roles by a non-administrator
+      Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+      And "Harbor Works" has active role assignments
+      When I open "/settings/workspace-roles" directly in "Harbor Works"
+      Then I see that workspace roles are unavailable to me
+      And I see no linked account details, role assignments, grant form or revoke controls
+
+    @id-nav-008 @draft @needs-human-validation @category-supporting
+    Scenario: Reject an unauthorized role grant even when submitted directly
+      Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+      And the linked employee "Sam Rivera" has no equipment reviewer role in "Harbor Works"
+      When I submit a request to grant "Sam Rivera" the equipment reviewer role directly
+      Then the role change is denied without disclosing any assignments
+      And an authorized administrator still sees no equipment reviewer grant for "Sam Rivera"
+
+    @id-nav-009 @draft @needs-human-validation @category-supporting
+    Scenario: Reject an unauthorized role revocation even when submitted directly
+      Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+      And the linked employee "Sam Rivera" holds the equipment reviewer role in "Harbor Works"
+      When I submit a request to revoke the equipment reviewer role from "Sam Rivera" directly
+      Then the role change is denied without disclosing any assignments
+      And an authorized administrator still sees the active equipment reviewer grant for "Sam Rivera"
+
+    @id-nav-010 @draft @needs-human-validation @category-supporting
+    Scenario: Recheck authority when submitting a role change from an open panel
+      Given I have opened workspace roles with permission to manage "Harbor Works"
+      And I have selected an active equipment reviewer grant for "Sam Rivera" to revoke
+      And I lose permission to manage roles while the panel is open
+      When I submit the revocation from the open panel
+      Then the role change is denied without disclosing any assignments
+      And I see no linked account details, role assignments, grant form or revoke controls
+      And an authorized administrator still sees the active equipment reviewer grant for "Sam Rivera"
+
+    @id-nav-011 @draft @needs-human-validation @category-supporting
+    Scenario: Return to authorized work after role management access is denied
+      Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+      And I have been denied access to workspace roles in "Harbor Works"
+      When I follow the return link from the role access message
+      Then I reach my dashboard in "Harbor Works" without signing in again
+      And I see my work profile without workspace administration actions
+
+    @id-nav-012 @draft @needs-human-validation @category-supporting
+    Scenario: Administrative authority in one workspace does not carry into another
+      Given I can manage roles in "Harbor Works" but have only employee access in "Pine Studio"
+      And "Pine Studio" has active role assignments
+      When I open "/settings/workspace-roles" directly in "Pine Studio"
+      Then I see that workspace roles are unavailable to me
+      And I see no linked account details, role assignments, grant form or revoke controls
+      When I return to workspace roles in "Harbor Works"
+      Then I can manage the assignments for "Harbor Works" alone
