@@ -1146,18 +1146,20 @@ Then("the role change is denied without disclosing any assignments", async ({ pa
   if (!dashboardAcceptanceScenario.owner || !dashboardAcceptanceScenario.wyatt) throw new Error("The workspace role fixture is not provisioned");
   const assignments = await dashboardAcceptanceScenario.wyatt.modules.access.listWorkspaceRoleAssignments(dashboardAcceptanceScenario.actor!, {});
   expect(assignments).toMatchObject({ ok: false, error: { code: "forbidden" } });
-  await expect(page.getByRole("heading", { name: "Workspace roles unavailable", exact: true })).toHaveCount(0);
+  const unavailable = page.getByRole("heading", { name: "Workspace roles unavailable", exact: true });
+  if (new URL(page.url()).searchParams.get("status") === "denied") await expect(unavailable).toBeVisible();
+  else await expect(unavailable).toHaveCount(0);
 });
 
 Then("an authorized administrator still sees no equipment reviewer grant for {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
   expect(arg1).toBe("Sam Rivera");
-  const owner = dashboardAcceptanceScenario.owner;
   const wyatt = dashboardAcceptanceScenario.wyatt;
-  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
-  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+  if (!wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const admin = await dashboardAcceptanceScenario.workspaceAdministratorContext();
+  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(admin, {});
   expect(assignments).toMatchObject({ ok: true });
   if (assignments.ok) expect(assignments.value).not.toContainEqual(expect.objectContaining({
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: dashboardAcceptanceScenario.roleMemberPrincipalId("sam-rivera@example.test") ?? dashboardAcceptanceScenario.peer().id,
     roleId: "equipment-reviewer",
   }));
 });
@@ -1189,39 +1191,49 @@ When("I submit a request to revoke the equipment reviewer role from {string} dir
 
 Then("an authorized administrator still sees the active equipment reviewer grant for {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
   expect(arg1).toBe("Sam Rivera");
-  const owner = dashboardAcceptanceScenario.owner;
   const wyatt = dashboardAcceptanceScenario.wyatt;
-  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
-  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+  if (!wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const admin = await dashboardAcceptanceScenario.workspaceAdministratorContext();
+  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(admin, {});
   expect(assignments).toMatchObject({ ok: true });
   if (assignments.ok) expect(assignments.value).toContainEqual(expect.objectContaining({
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: dashboardAcceptanceScenario.roleMemberPrincipalId("sam-rivera@example.test") ?? dashboardAcceptanceScenario.peer().id,
     roleId: "equipment-reviewer",
   }));
 });
 
-Given("I have opened workspace roles with permission to manage {string}", async ({}, arg1: string) => {
-  // Step: Given I have opened workspace roles with permission to manage "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:87:7
-  throw new Error("Needs implementation");
+Given("I have opened workspace roles with permission to manage {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario, arg1);
+  await dashboardAcceptanceScenario.seedLinkedRoleMember("secondary-admin@example.test");
+  await dashboardAcceptanceScenario.grantRoleToMember("secondary-admin@example.test", "workspace-admin");
+  await page.goto(new URL("/settings/workspace-roles", dashboardAcceptanceScenario.url).toString());
+  await expect(page.getByRole("heading", { name: "Workspace roles", exact: true })).toBeVisible();
 });
 
-Given("I have selected an active equipment reviewer grant for {string} to revoke", async ({}, arg1: string) => {
-  // Step: And I have selected an active equipment reviewer grant for "Sam Rivera" to revoke
-  // From: e2e/features/pages/workspace-navigation.feature:88:7
-  throw new Error("Needs implementation");
+Given("I have selected an active equipment reviewer grant for {string} to revoke", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  await dashboardAcceptanceScenario.seedLinkedRoleMember("sam-rivera@example.test");
+  await dashboardAcceptanceScenario.grantRoleToMember("sam-rivera@example.test", "equipment-reviewer");
+  await page.reload();
+  await expect(page.getByRole("button", {
+    name: "Revoke Equipment reviewer from sam-rivera@example.test",
+    exact: true,
+  })).toBeVisible();
 });
 
-Given("I lose permission to manage roles while the panel is open", async ({}) => {
-  // Step: And I lose permission to manage roles while the panel is open
-  // From: e2e/features/pages/workspace-navigation.feature:89:7
-  throw new Error("Needs implementation");
+Given("I lose permission to manage roles while the panel is open", async ({ dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.revokeRole("workspace-admin");
 });
 
-When("I submit the revocation from the open panel", async ({}) => {
-  // Step: When I submit the revocation from the open panel
-  // From: e2e/features/pages/workspace-navigation.feature:90:7
-  throw new Error("Needs implementation");
+When("I submit the revocation from the open panel", async ({ page }) => {
+  const submitted = page.waitForURL((url) => url.searchParams.get("status") === "denied");
+  await page.getByRole("button", {
+    name: "Revoke Equipment reviewer from sam-rivera@example.test",
+    exact: true,
+  }).click();
+  await submitted;
+  await page.reload();
 });
 
 Given("I can manage roles in {string} but have only employee access in {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {

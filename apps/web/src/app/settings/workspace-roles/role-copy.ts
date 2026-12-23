@@ -1,4 +1,5 @@
 export const roleOptions = [
+  { id: "workspace-admin", label: "Workspace administrator" },
   { id: "employee", label: "Employee" },
   { id: "hr-reviewer", label: "HR reviewer" },
   { id: "line-manager", label: "Line manager" },

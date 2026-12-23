@@ -13,6 +13,7 @@ export interface RecordContractorMembershipFromInvitationInput {
 }
 
 export const workspaceRolePermissions = {
+  'workspace-admin': ['access.workspace_roles.manage'],
   employee: ['timekeeping.time_away.read.own', 'timekeeping.time_away.submit.own'],
   'hr-reviewer': ['onboarding.employee.evidence.review'],
   'line-manager': ['timekeeping.time_away.assigned.decide'],

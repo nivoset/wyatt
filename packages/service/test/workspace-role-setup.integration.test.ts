@@ -70,6 +70,7 @@ test('Wyatt resolves and revokes workspace roles for verified linked staff throu
     const unrelated = await createWorkspace(otherAdministrator, 'Other Works');
     await linkEmployee(workspace, staff);
     await linkEmployee(workspace, administrator);
+    await linkEmployee(workspace, otherAdministrator);
 
     const staffContext = { ...workspace, principal: staff };
     const unrelatedStaffContext = { ...unrelated, principal: staff };
@@ -90,11 +91,22 @@ test('Wyatt resolves and revokes workspace roles for verified linked staff throu
 
     assert.equal(requireValue(await access.grantWorkspaceRole(workspace, employeeAssignment)), true);
     assert.equal(requireValue(await access.grantWorkspaceRole(workspace, hrAssignment)), true);
-    assert.deepEqual(requireValue(await access.listWorkspaceRoleAssignments(workspace, {})), [
+    const secondAdministratorContext = { ...workspace, principal: otherAdministrator };
+    assert.equal(requireValue(await access.grantWorkspaceRole(workspace, {
+      targetPrincipalId: otherAdministrator.id,
+      roleId: 'workspace-admin',
+    })), true);
+    assert.ok(requireValue(await access.listWorkspaceRoleAssignments(secondAdministratorContext, {}))
+      .some(({ targetPrincipalId, roleId }) => targetPrincipalId === otherAdministrator.id && roleId === 'workspace-admin'));
+    assert.equal(requireValue(await access.setWorkspaceDashboardDefault(secondAdministratorContext, { widgetIds: ['my-work-profile'] })), true);
+    assert.deepEqual(await access.listWorkspaceRoleAssignments({ ...unrelated, principal: administrator }, {}), { ok: false, error: { code: 'forbidden' } });
+    assert.deepEqual(requireValue(await access.listWorkspaceRoleAssignments(workspace, {}))
+      .filter(({ targetPrincipalId }) => targetPrincipalId === staff.id), [
       { ...employeeAssignment, grantedAt: now, grantedBy: administrator.id },
       { ...hrAssignment, grantedAt: now, grantedBy: administrator.id },
     ]);
-    assert.deepEqual(await access.listWorkspaceRoleAssignments(unrelated, {}), { ok: true, value: [] });
+    assert.ok(requireValue(await access.listWorkspaceRoleAssignments(unrelated, {}))
+      .some(({ targetPrincipalId, roleId }) => targetPrincipalId === otherAdministrator.id && roleId === 'workspace-admin'));
     assert.deepEqual(await access.getOwnWorkspacePermissions(unrelatedStaffContext, {}), { ok: true, value: [] });
     assert.deepEqual(await access.getOwnWorkspacePermissions({
       ...staffContext, principal: { id: staff.id, kind: 'user', permissions: [] },

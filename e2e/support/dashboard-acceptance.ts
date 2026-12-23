@@ -465,6 +465,39 @@ export class DashboardAcceptanceScenario {
     return assignments.value.some((assignment) => assignment.targetPrincipalId === targetPrincipalId && assignment.roleId === roleId);
   }
 
+  roleMemberContext(email: string): ExecutionContext {
+    const owner = this.owner;
+    const principalId = this.roleMemberIds.get(email);
+    if (!owner || !principalId) throw new Error(`Linked role fixture ${email} has not been provisioned`);
+    return {
+      ...owner,
+      principal: {
+        id: principalId,
+        kind: 'user',
+        permissions: [],
+        verifiedContactEmail: email,
+      },
+    };
+  }
+
+  roleMemberPrincipalId(email: string): Principal['id'] | undefined {
+    return this.roleMemberIds.get(email);
+  }
+
+  async workspaceAdministratorContext(): Promise<ExecutionContext> {
+    const owner = this.owner;
+    const wyatt = this.wyatt;
+    if (!owner || !wyatt) throw new Error("Provision the initial administrator workspace first");
+    const initialPermissions = await wyatt.modules.access.getOwnWorkspacePermissions(owner, {});
+    if (initialPermissions.ok && initialPermissions.value.includes('access.workspace_roles.manage')) return owner;
+    for (const email of this.roleMemberIds.keys()) {
+      const context = this.roleMemberContext(email);
+      const permissions = await wyatt.modules.access.getOwnWorkspacePermissions(context, {});
+      if (permissions.ok && permissions.value.includes('access.workspace_roles.manage')) return context;
+    }
+    throw new Error("No active workspace administrator remains in the fixture");
+  }
+
   async close(): Promise<void> {
     const owner = this.ownerDatabase;
     try {

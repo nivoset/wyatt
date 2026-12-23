@@ -78,6 +78,7 @@ export async function LiveDashboard({
   const canReviewEvidence = context.principal.permissions.includes("onboarding.employee.evidence.review");
   const canDecideAssignedTimeAway = context.principal.permissions.includes("timekeeping.time_away.assigned.decide");
   const canReadAssignedEquipment = context.principal.permissions.includes("procurement.request.read_assigned");
+  const canManageWorkspaceRoles = context.principal.permissions.includes("access.workspace_roles.manage");
   const contractorOnboarding = contractor.ok ? await onboarding.listOwnContractorOnboardings(context, {}) : undefined;
   const widgetCatalog: DashboardWidgetChoice[] = [
     ...(employee.ok ? [{ id: "my-work-profile", name: "My work profile" }] : []),
@@ -99,7 +100,7 @@ export async function LiveDashboard({
         <>
           <a className={frame.navLink} href="#dashboard-overview">Overview</a>
           {contractor.ok && <Link className={frame.navLink} href="/onboarding/contractor">Onboarding</Link>}
-          {workspace.ok && <Link className={frame.navLink} href="/settings/workspace-roles">Workspace roles</Link>}
+          {canManageWorkspaceRoles && <Link className={frame.navLink} href="/settings/workspace-roles">Workspace roles</Link>}
           <Link className={frame.navLink} href="/settings/connected-accounts">Connected accounts</Link>
         </>
       } />

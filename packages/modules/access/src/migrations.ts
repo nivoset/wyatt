@@ -109,4 +109,8 @@ export const accessMigrations = [
     version: '0027-dashboard-delete-empty-editor-check',
     sql: readFileSync(new URL('../migrations/0027-dashboard-delete-empty-editor-check.sql', import.meta.url), 'utf8'),
   },
+  {
+    version: '0028-workspace-administrator-role',
+    sql: readFileSync(new URL('../migrations/0028-workspace-administrator-role.sql', import.meta.url), 'utf8'),
+  },
 ] as const;

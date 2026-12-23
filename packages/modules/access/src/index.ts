@@ -52,10 +52,11 @@ export function createAccessModule({ workspaceRoles }: { readonly workspaceRoles
       setWorkspaceDashboardDefault: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
         createDashboardLayoutOperations(
           new PostgresDashboardLayoutRepository(uow.transaction as DatabaseTransaction),
-          async (actor) => workspaceRoles
-            ? await workspaceRoles.isInitialAdministrator(actor, uow.transaction)
-              && await new PostgresWorkspaceRoleRepository(uow.transaction as DatabaseTransaction).isActive(actor, actor.principal.id)
-            : false,
+          async (actor) => {
+            const repository = new PostgresWorkspaceRoleRepository(uow.transaction as DatabaseTransaction);
+            await repository.lockWorkspaceAdministratorChanges(actor);
+            return roles.isWorkspaceAdministrator(actor, repository, uow.transaction);
+          },
         ).setWorkspaceDefault(context, input),
       submitContractorEngagementAccessReview: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
         submitContractorEngagementAccessReview(context, input, new PostgresContractorEngagementAccessRepository(uow.transaction as DatabaseTransaction)),
