@@ -904,18 +904,6 @@ When("I finish signing in with my employee account", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Then("I reach my dashboard in {string} without signing in again", async ({}, arg1: string) => {
-  // Step: Then I reach my dashboard in "Harbor Works" without signing in again
-  // From: e2e/features/pages/workspace-navigation.feature:12:5
-  throw new Error("Needs implementation");
-});
-
-Then("I see my work profile without workspace administration actions", async ({}) => {
-  // Step: And I see my work profile without workspace administration actions
-  // From: e2e/features/pages/workspace-navigation.feature:13:5
-  throw new Error("Needs implementation");
-});
-
 Given("I am reviewing an assigned equipment request in {string} as a non-administrator", async ({}, arg1: string) => {
   // Step: Given I am reviewing an assigned equipment request in "Harbor Works" as a non-administrator
   // From: e2e/features/pages/workspace-navigation.feature:17:5
@@ -1090,34 +1078,55 @@ Then("I can submit a sample request and switch to the manager view", async ({}) 
   throw new Error("Needs implementation");
 });
 
-Given("I am signed in as an employee with dashboard access but no role management permission in {string}", async ({}, arg1: string) => {
-  // Step: Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:63:7
-  throw new Error("Needs implementation");
+Given("I am signed in as an employee with dashboard access but no role management permission in {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "Harbor Works") throw new Error(`Unsupported roles workspace: ${arg1}`);
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).not.toContain("access.workspace_role.manage");
 });
 
-Given("{string} has active role assignments", async ({}, arg1: string) => {
-  // Step: And "Harbor Works" has active role assignments
-  // From: e2e/features/pages/workspace-navigation.feature:64:7
-  throw new Error("Needs implementation");
+Given("{string} has active role assignments", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
 });
 
-When("I open {string} directly in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: When I open "/settings/workspace-roles" directly in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:65:7
-  throw new Error("Needs implementation");
+When("I open {string} directly in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  if (arg2 !== "Harbor Works") throw new Error(`Unsupported roles workspace: ${arg2}`);
+  await page.goto(new URL(arg1, dashboardAcceptanceScenario.url).toString());
 });
 
-Then("I see that workspace roles are unavailable to me", async ({}) => {
-  // Step: Then I see that workspace roles are unavailable to me
-  // From: e2e/features/pages/workspace-navigation.feature:66:7
-  throw new Error("Needs implementation");
+Then("I see that workspace roles are unavailable to me", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Workspace roles unavailable", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Return to dashboard", exact: true })).toBeVisible();
 });
 
-Then("I see no linked account details, role assignments, grant form or revoke controls", async ({}) => {
-  // Step: And I see no linked account details, role assignments, grant form or revoke controls
-  // From: e2e/features/pages/workspace-navigation.feature:67:7
-  throw new Error("Needs implementation");
+Then("I see no linked account details, role assignments, grant form or revoke controls", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Active assignments", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Grant a role", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Grant role", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Revoke / })).toHaveCount(0);
+  await expect(page.getByLabel("Linked workforce account ID", { exact: true })).toHaveCount(0);
+});
+
+Given("I have been denied access to workspace roles in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await page.goto(new URL("/settings/workspace-roles", dashboardAcceptanceScenario.url).toString());
+  await expect(page.getByRole("heading", { name: "Workspace roles unavailable", exact: true })).toBeVisible();
+  expect(arg1).toBe("Harbor Works");
+});
+
+When("I follow the return link from the role access message", async ({ page }) => {
+  await page.getByRole("link", { name: "Return to dashboard", exact: true }).click();
+});
+
+Then("I reach my dashboard in {string} without signing in again", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
+  expect(new URL(page.url()).host).toBe(new URL(dashboardAcceptanceScenario.url).host);
+  await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toBeVisible();
+});
+
+Then("I see my work profile without workspace administration actions", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "My work profile", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Workspace roles", exact: true })).toHaveCount(0);
 });
 
 Given("the linked employee {string} has no equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
@@ -1183,18 +1192,6 @@ Given("I lose permission to manage roles while the panel is open", async ({}) =>
 When("I submit the revocation from the open panel", async ({}) => {
   // Step: When I submit the revocation from the open panel
   // From: e2e/features/pages/workspace-navigation.feature:90:7
-  throw new Error("Needs implementation");
-});
-
-Given("I have been denied access to workspace roles in {string}", async ({}, arg1: string) => {
-  // Step: And I have been denied access to workspace roles in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:98:7
-  throw new Error("Needs implementation");
-});
-
-When("I follow the return link from the role access message", async ({}) => {
-  // Step: When I follow the return link from the role access message
-  // From: e2e/features/pages/workspace-navigation.feature:99:7
   throw new Error("Needs implementation");
 });
 

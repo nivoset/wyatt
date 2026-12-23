@@ -42,7 +42,7 @@ async function WorkspaceRolesContent({ searchParams }: { searchParams: Search })
       <main className={page.main}>
         <h1>Workspace roles unavailable</h1>
         <p>Wyatt could not verify access to role setup in this workspace.</p>
-        <Link href="/">Return to workspace</Link>
+        <Link href="/dashboard">Return to dashboard</Link>
       </main>
     );
   }
