@@ -26,6 +26,7 @@ export class DashboardAcceptanceScenario {
   private readonly workspaceURLs = new Map<string, string>();
   private readonly workspaceOwners = new Map<string, ExecutionContext>();
   private readonly equipmentRequestIds = new Map<string, string>();
+  private readonly roleMemberIds = new Map<string, Principal["id"]>();
   private dashboardURL?: string;
   private configuredDefaultWidgetIds: readonly string[] = [];
   private peerPrincipal?: Principal;
@@ -408,6 +409,60 @@ export class DashboardAcceptanceScenario {
   peer(): Principal {
     if (!this.peerPrincipal) throw new Error("Provision the linked employee first");
     return this.peerPrincipal;
+  }
+
+  async seedLinkedRoleMember(email: string): Promise<Principal["id"]> {
+    const owner = this.owner;
+    const wyatt = this.wyatt;
+    if (!owner || !wyatt) throw new Error("Provision the initial administrator workspace first");
+    const principalId = email as Principal["id"];
+    if (this.roleMemberIds.has(email)) return principalId;
+    const provisioningContext: ExecutionContext = {
+      ...owner,
+      principal: {
+        ...owner.principal,
+        permissions: [
+          ...owner.principal.permissions,
+          "workforce.employee_profile.create",
+          "workforce.employee_profile.account_link",
+        ],
+      },
+    };
+    const profile = await wyatt.modules.workforce.createEmployeeProfile(provisioningContext, {
+      personId: randomUUID(),
+      role: "Staff",
+      managerId: "workspace-role-acceptance-manager",
+      engagementCategory: "employee",
+      occupation: "Office administrator",
+      jobTitle: "Office administrator",
+    });
+    if (!profile.ok) throw new Error(`Could not create linked role fixture (${profile.error.code})`);
+    const linked = await wyatt.modules.workforce.linkEmployeeProfileAccount(provisioningContext, {
+      employeeProfileId: profile.value.id,
+      employeePrincipalId: principalId,
+    });
+    if (!linked.ok) throw new Error(`Could not link role fixture (${linked.error.code})`);
+    this.roleMemberIds.set(email, principalId);
+    return principalId;
+  }
+
+  async grantRoleToMember(email: string, roleId: WorkspaceRoleId): Promise<void> {
+    const owner = this.owner;
+    const wyatt = this.wyatt;
+    const targetPrincipalId = this.roleMemberIds.get(email);
+    if (!owner || !wyatt || !targetPrincipalId) throw new Error(`Linked role fixture ${email} has not been provisioned`);
+    const grant = await wyatt.modules.access.grantWorkspaceRole(owner, { targetPrincipalId, roleId });
+    if (!grant.ok) throw new Error(`Could not grant ${roleId} to ${email} (${grant.error.code})`);
+  }
+
+  async memberHasRole(email: string, roleId: WorkspaceRoleId): Promise<boolean> {
+    const owner = this.owner;
+    const wyatt = this.wyatt;
+    const targetPrincipalId = this.roleMemberIds.get(email);
+    if (!owner || !wyatt || !targetPrincipalId) throw new Error(`Linked role fixture ${email} has not been provisioned`);
+    const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+    if (!assignments.ok) throw new Error(`Could not read role assignments (${assignments.error.code})`);
+    return assignments.value.some((assignment) => assignment.targetPrincipalId === targetPrincipalId && assignment.roleId === roleId);
   }
 
   async close(): Promise<void> {

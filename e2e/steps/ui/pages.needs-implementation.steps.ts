@@ -1676,10 +1676,8 @@ Then("the unavailable request is absent from the queue", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Given("I am the initial administrator of {string}", async ({}, arg1: string) => {
-  // Step: Given I am the initial administrator of "Harbor Works"
-  // From: e2e/features/pages/equipment-and-access.feature:29:5
-  throw new Error("Needs implementation");
+Given("I am the initial administrator of {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario, arg1);
 });
 
 Given("two linked workforce accounts named {string} belong to different teams", async ({}, arg1: string) => {
@@ -1718,50 +1716,44 @@ Then("I see the active grant for that account alone after reopening workspace ro
   throw new Error("Needs implementation");
 });
 
-Given("the member {string} has the equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: And the member "reviewer@example.test" has the equipment reviewer role in "Harbor Works"
-  // From: e2e/features/pages/equipment-and-access.feature:40:5
-  throw new Error("Needs implementation");
+Given("the member {string} has the equipment reviewer role in {string}", async ({ dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  expect(arg2).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.seedLinkedRoleMember(arg1);
+  await dashboardAcceptanceScenario.grantRoleToMember(arg1, "equipment-reviewer");
 });
 
-Given("another linked member holds the same equipment reviewer role", async ({}) => {
-  // Step: And another linked member holds the same equipment reviewer role
-  // From: e2e/features/pages/equipment-and-access.feature:41:5
-  throw new Error("Needs implementation");
+Given("another linked member holds the same equipment reviewer role", async ({ dashboardAcceptanceScenario }) => {
+  const other = "other-reviewer@example.test";
+  await dashboardAcceptanceScenario.seedLinkedRoleMember(other);
+  await dashboardAcceptanceScenario.grantRoleToMember(other, "equipment-reviewer");
 });
 
-Given("{string} also holds the employee role", async ({}, arg1: string) => {
-  // Step: And "reviewer@example.test" also holds the employee role
-  // From: e2e/features/pages/equipment-and-access.feature:42:5
-  throw new Error("Needs implementation");
+Given("{string} also holds the employee role", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.grantRoleToMember(arg1, "employee");
 });
 
-When("I revoke the equipment reviewer role from {string}", async ({}, arg1: string) => {
-  // Step: When I revoke the equipment reviewer role from "reviewer@example.test"
-  // From: e2e/features/pages/equipment-and-access.feature:43:5
-  throw new Error("Needs implementation");
+When("I revoke the equipment reviewer role from {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await page.goto(new URL("/settings/workspace-roles", dashboardAcceptanceScenario.url).toString());
+  const submitted = page.waitForURL((url) => url.searchParams.get("status") === "revoked");
+  await page.getByRole("button", { name: `Revoke Equipment reviewer from ${arg1}`, exact: true }).click();
+  await submitted;
+  await page.reload();
 });
 
-Then("I receive confirmation that the equipment reviewer role was revoked", async ({}) => {
-  // Step: Then I receive confirmation that the equipment reviewer role was revoked
-  // From: e2e/features/pages/equipment-and-access.feature:44:5
-  throw new Error("Needs implementation");
+Then("I receive confirmation that the equipment reviewer role was revoked", async ({ page }) => {
+  await expect(page.getByRole("status")).toHaveText("Role revoked.");
 });
 
-Then("that member no longer has the equipment reviewer role in {string}", async ({}, arg1: string) => {
-  // Step: And that member no longer has the equipment reviewer role in "Harbor Works"
-  // From: e2e/features/pages/equipment-and-access.feature:45:5
-  throw new Error("Needs implementation");
+Then("that member no longer has the equipment reviewer role in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  expect(await dashboardAcceptanceScenario.memberHasRole("reviewer@example.test", "equipment-reviewer")).toBe(false);
+  await expect(page.getByRole("button", { name: "Revoke Equipment reviewer from reviewer@example.test", exact: true })).toHaveCount(0);
 });
 
-Then("the other member retains the equipment reviewer role", async ({}) => {
-  // Step: And the other member retains the equipment reviewer role
-  // From: e2e/features/pages/equipment-and-access.feature:46:5
-  throw new Error("Needs implementation");
+Then("the other member retains the equipment reviewer role", async ({ dashboardAcceptanceScenario }) => {
+  expect(await dashboardAcceptanceScenario.memberHasRole("other-reviewer@example.test", "equipment-reviewer")).toBe(true);
 });
 
-Then("the employee role for {string} remains active", async ({}, arg1: string) => {
-  // Step: And the employee role for "reviewer@example.test" remains active
-  // From: e2e/features/pages/equipment-and-access.feature:47:5
-  throw new Error("Needs implementation");
+Then("the employee role for {string} remains active", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(await dashboardAcceptanceScenario.memberHasRole(arg1, "employee")).toBe(true);
 });
