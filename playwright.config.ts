@@ -2,8 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 import { cucumberReporter, defineBddProject } from "playwright-bdd";
 import path from "node:path";
 
-const PORT = Number(process.env.PORT ?? 3100);
-const baseURL = process.env.BASE_URL ?? process.env.WYATT_WEB_URL ?? `http://localhost:${PORT}`;
+const configuredBaseURL = process.env.BASE_URL ?? process.env.WYATT_WEB_URL;
+const PORT = Number(process.env.PORT ?? (configuredBaseURL ? new URL(configuredBaseURL).port || 3100 : 3100));
+const baseURL = configuredBaseURL ?? `http://localhost:${PORT}`;
 const checkpointFeature = process.env.WYATT_BDD_CHECKPOINT_FEATURE;
 const checkpointProject = process.env.WYATT_BDD_CHECKPOINT_PROJECT;
 const appFeatures = checkpointFeature ?? "e2e/features/{*.feature,pages/*.feature}";
