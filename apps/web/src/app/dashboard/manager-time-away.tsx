@@ -22,7 +22,7 @@ export async function ManagerTimeAway({ context, requestId }: {
             {assigned.value.map((item) => (
               <li className={workItem} key={item.id}>
                 <Link className={styles.publicHomeLink} href={`/dashboard?${new URLSearchParams({ timeAway: item.id })}#time-away-details`}>
-                  Time off: {item.startDate} to {item.endDate}
+                  {item.employeeName ? `${item.employeeName} — ` : ""}Time off: {item.startDate} to {item.endDate}
                 </Link>
                 <span className={status}>Pending</span>
               </li>
@@ -35,6 +35,7 @@ export async function ManagerTimeAway({ context, requestId }: {
           <ManagerTimeAwayDecision key={requestId} requestId={requestId}>
             {selected && (
               <>
+                {selected.employeeName && <p>Employee: {selected.employeeName}</p>}
                 <p>Dates: {selected.startDate} to {selected.endDate}</p>
                 <p>Policy: {selected.policyReference}</p>
               </>

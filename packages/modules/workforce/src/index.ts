@@ -234,6 +234,7 @@ export interface EstablishOrganizationStructureInput {
 }
 export interface CreateEmployeeProfileInput {
   readonly personId: string;
+  readonly displayName?: string;
   readonly role: string;
   readonly managerId: string;
   readonly workLocation?: string;
@@ -242,10 +243,10 @@ export interface CreateEmployeeProfileInput {
   readonly jobTitle: string;
 }
 
-export interface EmployeeProfile extends CreateEmployeeProfileInput {
+export type EmployeeProfile = Omit<CreateEmployeeProfileInput, 'displayName'> & {
   readonly id: string;
   readonly organizationId: string;
-}
+};
 
 export interface GetEmployeeProfileInput {
   readonly profileId: string;
@@ -823,6 +824,7 @@ function isCreateEmployeeProfileInput(value: unknown): value is CreateEmployeePr
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
   const input = value as Record<string, unknown>;
   return typeof input.personId === 'string'
+    && (input.displayName === undefined || (typeof input.displayName === 'string' && input.displayName.trim().length > 0 && input.displayName.trim().length <= 160 && !/[\u0000-\u001f\u007f]/.test(input.displayName)))
     && typeof input.role === 'string'
     && typeof input.managerId === 'string'
     && (input.workLocation === undefined || typeof input.workLocation === 'string')

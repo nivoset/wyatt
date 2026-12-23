@@ -5,6 +5,7 @@ import { createDatabase, withOrganization } from '@wyatt/db';
 import { migrateModule } from '@wyatt/db/migrate';
 import type { ExecutionContext } from '@wyatt/kernel';
 import { organizationMigrations } from '@wyatt/organization/migrations';
+import { workforceMigrations } from '@wyatt/workforce/migrations';
 import { createTimekeepingModule } from '../src/index.js';
 import { timekeepingMigrations } from '../src/migrations.js';
 
@@ -14,6 +15,7 @@ if (!ownerUrl || !appUrl) throw new Error('DATABASE_OWNER_URL and DATABASE_APP_U
 
 test('assigned time-away queue requires both permission and assignment, isolates workspace, blocks self approval, and decides once', async () => {
   await migrateModule(ownerUrl, 'organization', organizationMigrations);
+  await migrateModule(ownerUrl, 'workforce', workforceMigrations);
   await migrateModule(ownerUrl, 'timekeeping', timekeepingMigrations);
   const owner = createDatabase(ownerUrl);
   const app = createDatabase(appUrl);
@@ -36,6 +38,15 @@ test('assigned time-away queue requires both permission and assignment, isolates
     for (const org of workspaces) {
       await withOrganization(owner, { organizationId: org }, async (_tx, client) => {
         await client.query(`INSERT INTO organization.workspaces (organization_id, name, primary_operating_jurisdiction, created_by_principal_id) VALUES ($1, 'Assigned time-away test', 'United States', 'creator')`, [org]);
+        if (org === orgA) {
+          const profileId = randomUUID();
+          await client.query(`INSERT INTO workforce.employee_profiles
+            (organization_id, id, person_id, display_name, role, manager_id, engagement_category, occupation, job_title)
+            VALUES ($1, $2, 'employee-person', 'Avery Chen', 'Employee', 'manager', 'employee', 'Operations', 'Coordinator')`, [org, profileId]);
+          await client.query(`INSERT INTO workforce.employee_profile_account_links
+            (organization_id, employee_profile_id, employee_principal_id, linked_by_principal_id, linked_at)
+            VALUES ($1, $2, 'employee-a', 'creator', '2027-04-01')`, [org, profileId]);
+        }
       });
       const admin = ctx(org, 'creator', ['timekeeping.time_away.policy.register']);
       assert.deepEqual(await withOrganization(app, admin, tx => ops.registerTimeAwayPolicy(admin, { policyReference: 'leave' }, { transaction: tx })), { ok: true, value: true });
@@ -55,7 +66,7 @@ test('assigned time-away queue requires both permission and assignment, isolates
     const queue = await withOrganization(app, manager, tx => ops.listAssignedPendingTimeAwayRequests(manager, {}, { transaction: tx }));
     assert.equal(queue.ok, true);
     if (!queue.ok) return;
-    assert.deepEqual(queue.value.map(r => r.id), [requestA.value]);
+    assert.deepEqual(queue.value.map(r => [r.id, r.employeeName]), [[requestA.value, 'Avery Chen']]);
     assert.deepEqual(await withOrganization(app, unrelatedManager, tx => ops.listAssignedPendingTimeAwayRequests(unrelatedManager, {}, { transaction: tx })), { ok: true, value: [
       { id: requestB.value, employeePrincipalId: employeeB.principal.id, requestReference: 'leave-b', policyReference: 'leave', startDate: '2027-04-14', endDate: '2027-04-15', status: 'pending', submittedAt: new Date('2027-04-01T12:00:00.000Z') },
     ] });

@@ -8,7 +8,8 @@ export type ReviewEmployeeEvidenceInput = { requestId: string } & (
 );
 export type EmployeeEvidenceReview = {
   requirement: string;
-  caseReference: string | null;
+  caseReference?: string;
+  employeeName?: string;
   documentReference: string | null;
   status: 'requested' | 'submitted' | 'complete' | 'needs_correction';
   reason: string | null;
@@ -17,6 +18,7 @@ export type EmployeeEvidenceReview = {
 export type AssignedEmployeeEvidence = Pick<EmployeeEvidenceReview, 'requirement' | 'caseReference' | 'status'> & {
   readonly requestId: string;
   readonly employeePrincipalId: string;
+  readonly employeeName?: string;
 };
 
 export interface EmployeeEvidenceRepository {

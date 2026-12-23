@@ -8,6 +8,7 @@ export interface AssignTimeAwayRequestDecisionInput {
 
 export interface AssignedTimeAwayRequest extends TimeAwayRequest {
   readonly employeePrincipalId: PrincipalId;
+  readonly employeeName?: string;
 }
 
 export interface AssignedTimeAwayRepository {
