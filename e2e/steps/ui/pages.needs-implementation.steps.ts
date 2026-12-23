@@ -4,6 +4,7 @@ import path from 'node:path';
 import { Given, When, Then } from '../../support/fixtures';
 
 // page-content.feature
+const configuredWebBaseURL = () => process.env.BASE_URL ?? process.env.WYATT_WEB_URL ?? 'http://localhost:3100';
 
 When("I open a valid, unused candidate offer link", async ({ page, recruitingScenario }) => {
   await recruitingScenario.prepareApprovedOffer();
@@ -16,9 +17,10 @@ When("I open a valid, unused candidate offer link", async ({ page, recruitingSce
     throw new Error("The recruiting fixture returned an unexpected candidate-offer host");
   }
   const workspaceSlug = destination.hostname.split(".")[0];
-  destination.protocol = new URL(process.env.BASE_URL ?? "http://localhost").protocol;
+  const webBaseURL = new URL(configuredWebBaseURL());
+  destination.protocol = webBaseURL.protocol;
   destination.hostname = `${workspaceSlug}.${baseDomain}`;
-  destination.port = process.env.PORT ?? new URL(process.env.BASE_URL ?? "http://localhost").port;
+  destination.port = process.env.PORT ?? webBaseURL.port;
   await page.goto(destination.toString());
 });
 
@@ -1028,7 +1030,7 @@ Then("I can return to that engagement through {string}", async ({ page }, arg1: 
 });
 
 Given("I am using the line manager test account on the sample dashboard", async ({ page }) => {
-  const origin = new URL(process.env.BASE_URL ?? "http://localhost:3100");
+  const origin = new URL(configuredWebBaseURL());
   origin.hostname = "localhost";
   await page.goto(new URL("/login", origin).toString());
   await page.getByRole("button", { name: "Line manager", exact: true }).click();
