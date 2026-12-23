@@ -152,6 +152,7 @@ import type {
   SubmitTimeAwayRequestInput,
   DecideTimeAwayRequestInput,
   AssignTimeAwayRequestDecisionInput,
+  ReassignTimeAwayRequestDecisionInput,
   AssignedTimeAwayRequest,
   TimeAwayRequest,
   OwnWorkedShiftCorrection,
@@ -914,6 +915,7 @@ export interface WyattApplication extends Wyatt {
       getOwnSchedule: PublicOperation<OwnSchedule, ReviewOwnScheduleInput>;
       decideTimeAwayRequest: PublicOperation<true, DecideTimeAwayRequestInput>;
       assignTimeAwayRequestDecision: PublicOperation<true, AssignTimeAwayRequestDecisionInput>;
+      reassignTimeAwayRequestDecision: PublicOperation<true, ReassignTimeAwayRequestDecisionInput>;
       listAssignedPendingTimeAwayRequests: PublicOperation<readonly AssignedTimeAwayRequest[], Record<string, never>>;
       decideAssignedTimeAwayRequest: PublicOperation<true, DecideTimeAwayRequestInput>;
       recordPublicHoliday: PublicOperation<true, RecordPublicHolidayInput>;

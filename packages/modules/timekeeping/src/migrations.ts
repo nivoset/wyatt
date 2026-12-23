@@ -70,4 +70,8 @@ export const timekeepingMigrations = [
     version: '0017-assigned-time-away-decisions',
     sql: readFileSync(fileURLToPath(new URL('../migrations/0017-assigned-time-away-decisions.sql', import.meta.url)), 'utf8'),
   },
+  {
+    version: '0018-assigned-time-away-reassignment',
+    sql: readFileSync(fileURLToPath(new URL('../migrations/0018-assigned-time-away-reassignment.sql', import.meta.url)), 'utf8'),
+  },
 ];
