@@ -15,6 +15,7 @@ import { ManagerTimeAway } from "./manager-time-away";
 import { ContractorDocumentReviews } from "./contractor-document-reviews";
 import { DashboardWidgetControls, type DashboardWidgetChoice } from "./dashboard-widget-controls";
 import { SwitchAccountButton } from "./switch-account-button";
+import { ContractorReminderReview } from "./contractor-reminder-review";
 
 export async function LiveDashboard({
   organizationId,
@@ -23,6 +24,7 @@ export async function LiveDashboard({
   equipmentRequestId,
   timeAwayRequestId,
   documentReviewId,
+  contractorReminderId,
 }: {
   organizationId: OrganizationId;
   requestHeaders: Headers;
@@ -30,6 +32,7 @@ export async function LiveDashboard({
   equipmentRequestId?: string;
   timeAwayRequestId?: string;
   documentReviewId?: string;
+  contractorReminderId?: string;
 }) {
   const account = await getWorkspaceAccount(requestHeaders);
   if (!account) {
@@ -79,6 +82,7 @@ export async function LiveDashboard({
   const canDecideAssignedTimeAway = context.principal.permissions.includes("timekeeping.time_away.assigned.decide");
   const canReadAssignedEquipment = context.principal.permissions.includes("procurement.request.read_assigned");
   const canManageWorkspaceRoles = context.principal.permissions.includes("access.workspace_roles.manage");
+  const canPrepareContractorReminder = context.principal.permissions.includes("onboarding.contractor.reminder.prepare");
   const contractorOnboarding = contractor.ok ? await onboarding.listOwnContractorOnboardings(context, {}) : undefined;
   const widgetCatalog: DashboardWidgetChoice[] = [
     ...(employee.ok ? [{ id: "my-work-profile", name: "My work profile" }] : []),
@@ -130,6 +134,7 @@ export async function LiveDashboard({
         )}
         {canDecideAssignedTimeAway && includesWidget("team-time-off-review") && <ManagerTimeAway context={context} requestId={timeAwayRequestId} />}
         {contractor.ok && includesWidget("contractor-work") && <ContractorDocumentReviews context={context} reviewId={documentReviewId} />}
+        {canPrepareContractorReminder && <ContractorReminderReview context={context} contractorPrincipalId={contractorReminderId} />}
         {contractor.ok && contractorOnboarding && includesWidget("contractor-work") && (
           <ContractorWork membership={contractor.value} onboarding={contractorOnboarding} />
         )}

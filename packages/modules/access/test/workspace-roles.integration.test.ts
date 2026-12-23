@@ -74,6 +74,14 @@ test('role changes are audited and resolve only for the linked employee in their
       ok: true,
       value: ['timekeeping.time_away.read.own', 'timekeeping.time_away.submit.own', 'onboarding.employee.evidence.review'],
     });
+    const administratorPermissions = await run('getOwnWorkspacePermissions', admin, {});
+    assert.equal(administratorPermissions.ok, true);
+    if (!administratorPermissions.ok) throw new Error('Expected the initial administrator permissions');
+    assert.equal(administratorPermissions.value.includes('onboarding.contractor.reminder.prepare'), true);
+    const reviewerPermissions = await run('getOwnWorkspacePermissions', employee, {});
+    assert.equal(reviewerPermissions.ok, true);
+    if (!reviewerPermissions.ok) throw new Error('Expected employee/reviewer permissions');
+    assert.equal(reviewerPermissions.value.includes('onboarding.contractor.reminder.prepare'), false);
     assert.deepEqual(await run('getOwnWorkspacePermissions', user(organizationB, employeeId), {}), { ok: true, value: [] });
     assert.deepEqual(await run('listWorkspaceRoleAssignments', employee, {}), { ok: false, error: { code: 'forbidden' } });
 
