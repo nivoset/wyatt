@@ -85,4 +85,28 @@ export const accessMigrations = [
     version: '0021-assigned-dashboard-review-roles',
     sql: readFileSync(new URL('../migrations/0021-assigned-dashboard-review-roles.sql', import.meta.url), 'utf8'),
   },
+  {
+    version: '0022-workspace-dashboard-layouts',
+    sql: readFileSync(new URL('../migrations/0022-workspace-dashboard-layouts.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0023-dashboard-default-management',
+    sql: readFileSync(new URL('../migrations/0023-dashboard-default-management.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0024-dashboard-empty-default-reset',
+    sql: readFileSync(new URL('../migrations/0024-dashboard-empty-default-reset.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0025-dashboard-principal-isolation',
+    sql: readFileSync(new URL('../migrations/0025-dashboard-principal-isolation.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0026-dashboard-empty-default-reset-rls',
+    sql: readFileSync(new URL('../migrations/0026-dashboard-empty-default-reset-rls.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0027-dashboard-delete-empty-editor-check',
+    sql: readFileSync(new URL('../migrations/0027-dashboard-delete-empty-editor-check.sql', import.meta.url), 'utf8'),
+  },
 ] as const;

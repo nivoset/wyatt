@@ -17,7 +17,7 @@ export function ContractorWork({
   onboarding: ContractorOnboarding;
 }) {
   return (
-    <section className={workPanel} aria-labelledby="contractor-work-title">
+    <section className={workPanel} aria-labelledby="contractor-work-title" id="dashboard-widget-contractor-work">
       <h2 className={styles.cardTitle} id="contractor-work-title">Contractor onboarding</h2>
       <p className={styles.cardMeta}>
         Workspace access granted on{" "}

@@ -13,6 +13,7 @@ import { HrEvidence } from "./hr-evidence";
 import { EquipmentReview } from "./equipment-review";
 import { ManagerTimeAway } from "./manager-time-away";
 import { ContractorDocumentReviews } from "./contractor-document-reviews";
+import { DashboardWidgetControls, type DashboardWidgetChoice } from "./dashboard-widget-controls";
 
 export async function LiveDashboard({
   organizationId,
@@ -59,11 +60,36 @@ export async function LiveDashboard({
     );
   }
 
+  const savedLayout = await access.getMyDashboardLayout(context, {});
+  if (!savedLayout.ok) {
+    return (
+      <main className={styles.main}>
+        <h1>Dashboard temporarily unavailable</h1>
+        <p>Wyatt could not verify your dashboard layout. Try again later.</p>
+      </main>
+    );
+  }
+  const hasConfiguredLayout = savedLayout.value.configured;
+  const includesWidget = (widgetId: string) => !hasConfiguredLayout || savedLayout.value.widgetIds.includes(widgetId as never);
+
   const canViewTimeAway = context.principal.permissions.includes("timekeeping.time_away.read.own");
   const canReviewEvidence = context.principal.permissions.includes("onboarding.employee.evidence.review");
   const canDecideAssignedTimeAway = context.principal.permissions.includes("timekeeping.time_away.assigned.decide");
   const canReadAssignedEquipment = context.principal.permissions.includes("procurement.request.read_assigned");
   const contractorOnboarding = contractor.ok ? await onboarding.listOwnContractorOnboardings(context, {}) : undefined;
+  const widgetCatalog: DashboardWidgetChoice[] = [
+    ...(employee.ok ? [{ id: "my-work-profile", name: "My work profile" }] : []),
+    ...(employee.ok && canViewTimeAway ? [{ id: "my-time-off", name: "My time off" }] : []),
+    ...(employee.ok && canReviewEvidence ? [{ id: "employee-evidence-review", name: "Employee evidence review" }] : []),
+    ...(canReadAssignedEquipment ? [{ id: "equipment-review-queue", name: "Equipment approval queue" }] : []),
+    ...(canDecideAssignedTimeAway ? [{ id: "team-time-off-review", name: "Team time-off review" }] : []),
+    ...(contractor.ok ? [{ id: "contractor-work", name: "Contractor work" }] : []),
+  ];
+  const selectedWidgetIds = new Set<string>(hasConfiguredLayout
+    ? savedLayout.value.widgetIds
+    : widgetCatalog.map(({ id }) => id));
+  const currentWidgets = widgetCatalog.filter(({ id }) => selectedWidgetIds.has(id));
+  const availableWidgets = widgetCatalog.filter(({ id }) => !selectedWidgetIds.has(id));
 
   return (
     <div className={frame.shell}>
@@ -86,19 +112,20 @@ export async function LiveDashboard({
             <Link className={styles.publicHomeLink} href="/">Open workspace overview</Link>
           </section>
         )}
-        {employee.ok && (
-          <section className={styles.workspaceCard} aria-labelledby="work-profile-title">
+        <DashboardWidgetControls current={currentWidgets} available={availableWidgets} />
+        {employee.ok && includesWidget("my-work-profile") && (
+          <section className={styles.workspaceCard} aria-labelledby="work-profile-title" id="dashboard-widget-my-work-profile">
             <h2 className={styles.cardTitle} id="work-profile-title">My work profile</h2>
             <p className={styles.cardMeta}>{employee.value.jobTitle}</p>
             {employee.value.workLocation && <p className={styles.cardMeta}>{employee.value.workLocation}</p>}
           </section>
         )}
-        {employee.ok && canViewTimeAway && <EmployeeTimeAway context={context} />}
-        {employee.ok && canReviewEvidence && <HrEvidence context={context} requestId={evidenceRequestId} />}
-        {canReadAssignedEquipment && <EquipmentReview context={context} requestId={equipmentRequestId} />}
-        {canDecideAssignedTimeAway && <ManagerTimeAway context={context} requestId={timeAwayRequestId} />}
-        {contractor.ok && <ContractorDocumentReviews context={context} reviewId={documentReviewId} />}
-        {contractor.ok && contractorOnboarding && (
+        {employee.ok && canViewTimeAway && includesWidget("my-time-off") && <EmployeeTimeAway context={context} />}
+        {employee.ok && canReviewEvidence && includesWidget("employee-evidence-review") && <HrEvidence context={context} requestId={evidenceRequestId} />}
+        {canReadAssignedEquipment && includesWidget("equipment-review-queue") && <EquipmentReview context={context} requestId={equipmentRequestId} />}
+        {canDecideAssignedTimeAway && includesWidget("team-time-off-review") && <ManagerTimeAway context={context} requestId={timeAwayRequestId} />}
+        {contractor.ok && includesWidget("contractor-work") && <ContractorDocumentReviews context={context} reviewId={documentReviewId} />}
+        {contractor.ok && contractorOnboarding && includesWidget("contractor-work") && (
           <ContractorWork membership={contractor.value} onboarding={contractorOnboarding} />
         )}
       </main>

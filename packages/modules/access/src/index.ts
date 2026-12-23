@@ -17,8 +17,11 @@ import { PostgresJoinerAccessRepository } from './infrastructure/postgres-joiner
 export type { ReviewJoinerProvisioningFailureInput, AuthorizeJoinerStartInput, RequestJoinerAccessInput, JoinerAccessRequest } from './application/joiner-access.ts';
 import { createWorkspaceRoleOperations, type WorkspaceRoleAuthority } from './application/workspace-roles.ts';
 import { PostgresWorkspaceRoleRepository } from './infrastructure/postgres-workspace-role-repository.ts';
+import { createDashboardLayoutOperations } from './application/dashboard-layout.ts';
+import { PostgresDashboardLayoutRepository } from './infrastructure/postgres-dashboard-layout-repository.ts';
 export type { WorkspaceRoleAuthority };
 export type { ChangeWorkspaceRoleInput, WorkspaceRoleAssignment, WorkspaceRoleId } from './contracts.ts';
+export type { DashboardLayout, DashboardWidgetId } from './application/dashboard-layout.ts';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { DatabaseTransaction } from '@wyatt/db';
 import { getContractorMembership } from './application/get-contractor-membership.ts';
@@ -40,6 +43,20 @@ export function createAccessModule({ workspaceRoles }: { readonly workspaceRoles
         roles.list(context, input, new PostgresWorkspaceRoleRepository(uow.transaction as DatabaseTransaction), uow.transaction),
       getOwnWorkspacePermissions: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
         roles.resolveOwn(context, input, new PostgresWorkspaceRoleRepository(uow.transaction as DatabaseTransaction), uow.transaction),
+      getMyDashboardLayout: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
+        createDashboardLayoutOperations(
+          new PostgresDashboardLayoutRepository(uow.transaction as DatabaseTransaction),
+        ).getMyLayout(context, input),
+      saveMyDashboardLayout: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
+        createDashboardLayoutOperations(new PostgresDashboardLayoutRepository(uow.transaction as DatabaseTransaction)).saveMyLayout(context, input),
+      setWorkspaceDashboardDefault: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
+        createDashboardLayoutOperations(
+          new PostgresDashboardLayoutRepository(uow.transaction as DatabaseTransaction),
+          async (actor) => workspaceRoles
+            ? await workspaceRoles.isInitialAdministrator(actor, uow.transaction)
+              && await new PostgresWorkspaceRoleRepository(uow.transaction as DatabaseTransaction).isActive(actor, actor.principal.id)
+            : false,
+        ).setWorkspaceDefault(context, input),
       submitContractorEngagementAccessReview: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
         submitContractorEngagementAccessReview(context, input, new PostgresContractorEngagementAccessRepository(uow.transaction as DatabaseTransaction)),
       approveContractorEngagementScope: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>

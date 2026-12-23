@@ -23,7 +23,7 @@ export async function EmployeeTimeAway({ context }: { context: ExecutionContext 
   ]);
 
   return (
-    <section className={styles.workspaceCard} aria-labelledby="employee-time-away-heading">
+    <section className={styles.workspaceCard} aria-labelledby="employee-time-away-heading" id="dashboard-widget-my-time-off">
       <h2 className={styles.cardTitle} id="employee-time-away-heading">My time off</h2>
       {requests && (!requests.ok ? (
         <p role="alert">Wyatt could not load your time-off requests.</p>

@@ -13,7 +13,7 @@ export async function ManagerTimeAway({ context, requestId }: {
   const selected = requestId && assigned.ok ? assigned.value.find((item) => item.id === requestId) : undefined;
 
   return (
-    <section className={workPanel} id="team-time-away" aria-labelledby="team-time-away-heading">
+    <section className={workPanel} id="dashboard-widget-team-time-off-review" aria-labelledby="team-time-away-heading">
       <h2 className={styles.cardTitle} id="team-time-away-heading">Assigned time-off requests</h2>
       {!assigned.ok ? <p role="alert">Wyatt could not load your assigned time-off requests.</p>
         : assigned.value.length === 0 ? <p>No time-off requests are awaiting your decision.</p>

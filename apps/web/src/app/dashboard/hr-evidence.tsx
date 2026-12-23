@@ -25,7 +25,7 @@ export async function HrEvidence({
     : undefined;
 
   return (
-    <section className={workPanel} aria-labelledby="hr-evidence-title" id="hr-evidence">
+    <section className={workPanel} aria-labelledby="hr-evidence-title" id="dashboard-widget-employee-evidence-review">
       <h2 className={styles.cardTitle} id="hr-evidence-title">Assigned employee paperwork</h2>
       {assigned.ok ? (
         assigned.value.length > 0 ? (

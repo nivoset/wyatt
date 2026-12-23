@@ -15,7 +15,7 @@ export async function EquipmentReview({ context, requestId }: {
   ]);
 
   return (
-    <section className={workPanel} aria-labelledby="equipment-review-heading">
+    <section className={workPanel} aria-labelledby="equipment-review-heading" id="dashboard-widget-equipment-review-queue">
       <h2 className={styles.cardTitle} id="equipment-review-heading">Equipment approval queue</h2>
       {!queue.ok ? <p role="alert">Wyatt could not load your assigned equipment requests.</p>
         : queue.value.length === 0 ? <p>No equipment requests are awaiting your review.</p>

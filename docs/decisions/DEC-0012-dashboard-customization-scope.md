@@ -1,6 +1,6 @@
 # DEC-0012 — Dashboard customization scope
 
-**Status** — The requester chose personal layouts and shared workspace defaults. The detailed [widget examples](../../e2e/features/pages/customizable-dashboard.feature) remain drafts.
+**Status** — The requester chose personal layouts and shared workspace defaults, with the empty-layout inheritance exception below. The detailed [widget examples](../../e2e/features/pages/customizable-dashboard.feature) remain drafts.
 
 ## Scope
 
@@ -10,9 +10,9 @@ A member can change which widgets appear for their account in the current worksp
 
 ## When the default changes
 
-The proposal says “I recommend that changing workspace defaults does not overwrite existing personal layouts.” WIDGET-011–013 illustrate that recommendation. Members who have never customized follow the latest default. After an edit, a member keeps their own layout even if they remove the last widget. They may miss newly recommended widgets. Replacing every layout would distribute changes immediately but discard personal choices.
+Members who have never customized follow the latest default. Non-empty personal layouts remain unchanged when an administrator updates the shared default. If a member removes their last widget, the dashboard stays empty until the workspace default next changes; at that point the empty personal override is cleared and the member inherits the new default. Saving the same widget list again is not a default change and leaves the empty dashboard alone. A default change does not refill the dashboard at the moment the final widget is removed.
 
-Human validation is still needed for this policy, including whether an empty layout counts as a choice. WIDGET-015 proposes respecting an explicit removal after access returns. WIDGET-016 covers a widget hidden solely by permission loss. The member can discover its current state and reach the queue without duplicating it. Whether that widget reappears automatically remains open, as do who may edit defaults and how to return to the default. No new role, settings page or business workflow is specified.
+Only the active initial workspace administrator may edit the shared default, using the existing workspace identity and role records. Members currently have no separate “restore default” action; an empty layout resumes inheritance when an administrator next changes the default. WIDGET-015 proposes respecting an explicit removal after access returns. WIDGET-016 covers a widget hidden solely by permission loss. The member can discover its current state and reach the queue without duplicating it. No new role, settings page or business workflow is specified.
 
 ## Related contracts
 

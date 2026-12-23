@@ -3,7 +3,7 @@ import { cucumberReporter, defineBddProject } from "playwright-bdd";
 import path from "node:path";
 
 const PORT = Number(process.env.PORT ?? 3100);
-const baseURL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
+const baseURL = process.env.BASE_URL ?? process.env.WYATT_WEB_URL ?? `http://localhost:${PORT}`;
 const checkpointFeature = process.env.WYATT_BDD_CHECKPOINT_FEATURE;
 const checkpointProject = process.env.WYATT_BDD_CHECKPOINT_PROJECT;
 const appFeatures = checkpointFeature ?? "e2e/features/*.feature";
@@ -56,7 +56,15 @@ export default defineConfig({
         ...(checkpointFeature ? { missingSteps: "fail-on-gen" as const } : {}),
         tags: "not @superseded and (not @auth-integration-deferred or @auth-ui-only)",
       }),
-      use: { ...devices["Desktop Chrome"] },
+      use: {
+        ...devices["Desktop Chrome"],
+        ...(localAuthDomain ? {
+          launchOptions: { args: [
+            "--no-proxy-server",
+            "--host-resolver-rules=MAP *.localtest.me 127.0.0.1, MAP localtest.me 127.0.0.1",
+          ] },
+        } : {}),
+      },
     },
     {
       ...defineBddProject({
@@ -106,10 +114,10 @@ export default defineConfig({
         WYATT_E2E_TEST_ACCOUNTS: "true",
         WYATT_AUTH_E2E_MOCKS: "true",
         WYATT_AUTH_DEV_PROVIDER: "true",
-        WYATT_ORGANIZATION_BASE_DOMAIN: "test.localhost",
-        BETTER_AUTH_URL: `http://auth.test.localhost:${PORT}`,
+        WYATT_ORGANIZATION_BASE_DOMAIN: process.env.WYATT_ORGANIZATION_BASE_DOMAIN ?? "localtest.me",
+        BETTER_AUTH_URL: process.env.BETTER_AUTH_URL ?? `http://auth.localtest.me:${PORT}`,
         BETTER_AUTH_SECRET: "wyatt-ui-test-only-unused-auth-secret",
-        DATABASE_AUTH_URL: "postgres://unused:unused@127.0.0.1:1/unused",
+        DATABASE_AUTH_URL: process.env.DATABASE_AUTH_URL ?? "postgres://unused:unused@127.0.0.1:1/unused",
       },
     }] : []),
     ...(needsAuthServer && authURL ? [{

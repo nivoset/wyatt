@@ -22,7 +22,11 @@ env.WYATT_E2E_AUTH_URL ??= `http://auth.${env.WYATT_ORGANIZATION_BASE_DOMAIN}:${
 env.BETTER_AUTH_URL = env.WYATT_E2E_AUTH_URL;
 env.BETTER_AUTH_SECRET ??= randomBytes(32).toString('hex');
 env.WYATT_AUTH_DEV_PROVIDER = 'true';
-env.WYATT_WEB_URL ??= `http://localhost:${port}`;
+env.WYATT_WEB_URL ??= `http://app.${env.WYATT_ORGANIZATION_BASE_DOMAIN}:${port}`;
+env.BASE_URL ??= env.WYATT_WEB_URL;
+const localTestHosts = `localhost,127.0.0.1,${env.WYATT_ORGANIZATION_BASE_DOMAIN},.${env.WYATT_ORGANIZATION_BASE_DOMAIN}`;
+env.NO_PROXY = [env.NO_PROXY, localTestHosts].filter(Boolean).join(',');
+env.no_proxy = [env.no_proxy, localTestHosts].filter(Boolean).join(',');
 
 function run(command, commandArgs, childEnv = env) {
   const result = spawnSync(command, commandArgs, { env: childEnv, stdio: 'inherit' });

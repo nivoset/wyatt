@@ -21,5 +21,12 @@ export async function getVerifiedWorkspaceDashboardContext(requestHeaders: Heade
   const account = await getWorkspaceAccount(requestHeaders);
   if (!account?.emailVerified) return undefined;
 
-  return resolveDashboardPermissions(createWorkspaceExecutionContext(organizationId, account.principal));
+  const context = await resolveDashboardPermissions(createWorkspaceExecutionContext(organizationId, account.principal));
+  const { organization, access, workforce } = getWyatt().modules;
+  const membership = await Promise.all([
+    organization.getWorkspace(context, {}),
+    access.getContractorMembership(context, {}),
+    workforce.getOwnEmployeeProfile(context, {}),
+  ]);
+  return membership.some((result) => result.ok) ? context : undefined;
 }

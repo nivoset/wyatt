@@ -9,6 +9,9 @@ import {
 } from "./dev-oauth-test-account";
 
 import { createHash, randomUUID } from "node:crypto";
+import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 interface DevelopmentClient {
   readonly providerId: "development-github" | "development-discord";
@@ -54,20 +57,10 @@ const clients: readonly DevelopmentClient[] = [
 ];
 
 
-interface DevelopmentOAuthState {
-  readonly authorizationCodes: Map<string, AuthorizationCode>;
-  readonly accessTokens: Map<string, AccessToken>;
-}
-
-const runtime = globalThis as typeof globalThis & { __wyattDevelopmentOAuthState?: DevelopmentOAuthState };
-const state = runtime.__wyattDevelopmentOAuthState ??= {
-  authorizationCodes: new Map<string, AuthorizationCode>(),
-  accessTokens: new Map<string, AccessToken>(),
-};
-const { authorizationCodes, accessTokens } = state;
 const personaPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const stateIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export function developmentOAuthAuthorize(request: Request): Response {
+export async function developmentOAuthAuthorize(request: Request): Promise<Response> {
   if (process.env.NODE_ENV === "production" || process.env.WYATT_AUTH_DEV_PROVIDER !== "true") return notFound();
 
   const url = new URL(request.url);
@@ -90,7 +83,7 @@ export function developmentOAuthAuthorize(request: Request): Response {
   ) return badRequest();
 
   const code = randomUUID();
-  authorizationCodes.set(code, {
+  await storeState("authorization", code, {
     client,
     personaId,
     emailMode,
@@ -114,7 +107,7 @@ export async function developmentOAuthToken(request: Request): Promise<Response>
   const redirectURI = body.get("redirect_uri");
   const verifier = body.get("code_verifier");
   const client = readClientCredentials(request.headers.get("authorization"), body);
-  const authorization = code ? authorizationCodes.get(code) : undefined;
+  const authorization = code ? await consumeState<AuthorizationCode>("authorization", code) : undefined;
   if (
     !authorization ||
     authorization.expiresAt <= Date.now() ||
@@ -125,9 +118,8 @@ export async function developmentOAuthToken(request: Request): Promise<Response>
     !matchesChallenge(verifier, authorization.codeChallenge, authorization.codeChallengeMethod)
   ) return badRequest();
 
-  authorizationCodes.delete(code!);
   const token = randomUUID();
-  accessTokens.set(token, {
+  await storeState("access", token, {
     client: authorization.client,
     personaId: authorization.personaId,
     emailMode: authorization.emailMode,
@@ -136,14 +128,13 @@ export async function developmentOAuthToken(request: Request): Promise<Response>
   return Response.json({ access_token: token, token_type: "Bearer", expires_in: 300 });
 }
 
-export function developmentOAuthUserInfo(request: Request): Response {
+export async function developmentOAuthUserInfo(request: Request): Promise<Response> {
   if (process.env.NODE_ENV === "production" || process.env.WYATT_AUTH_DEV_PROVIDER !== "true") return notFound();
 
   const token = /^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-  const grant = token ? accessTokens.get(token) : undefined;
+  const grant = token ? await consumeState<AccessToken>("access", token) : undefined;
   if (!grant || grant.expiresAt <= Date.now()) return new Response(null, { status: 401 });
 
-  accessTokens.delete(token!);
   const localTestAccount = grant.personaId === LOCAL_DEVELOPMENT_TEST_ACCOUNT_PERSONA_ID;
   const smallBusinessTestAccount = grant.personaId === SMALL_BUSINESS_TEST_ACCOUNT_PERSONA_ID;
   const contractorTestAccount = grant.personaId === CONTRACTOR_TEST_ACCOUNT_PERSONA_ID;
@@ -162,6 +153,63 @@ export function developmentOAuthUserInfo(request: Request): Response {
     name: localTestAccount ? "Local Wyatt Test Account" : smallBusinessTestAccount ? "Small Business Administrator" : contractorTestAccount ? "Contractor Test Account" : matchesExistingEmail ? "Existing Wyatt account" : "Linked provider identity",
     email_verified: grant.emailMode !== "unverified",
   });
+}
+
+function stateDirectory(): string {
+  const configured = process.env.WYATT_AUTH_DEV_STATE_DIR;
+  if (configured) return configured;
+  const origin = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  const scope = createHash("sha256").update(`${process.cwd()}\n${origin}`).digest("hex").slice(0, 20);
+  return join(tmpdir(), `wyatt-dev-oauth-${scope}`);
+}
+
+function statePath(kind: "authorization" | "access", id: string): string {
+  if (!stateIdPattern.test(id)) throw new Error("Invalid development OAuth state ID");
+  return join(stateDirectory(), `${kind}-${id}.json`);
+}
+
+async function storeState(kind: "authorization" | "access", id: string, value: AuthorizationCode | AccessToken): Promise<void> {
+  const directory = stateDirectory();
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const metadata = await stat(directory);
+  if (!metadata.isDirectory() || metadata.uid !== process.getuid?.() || (metadata.mode & 0o077) !== 0) {
+    throw new Error("Development OAuth state directory must be a private directory owned by this process user");
+  }
+  await writeFile(statePath(kind, id), JSON.stringify(value), { encoding: "utf8", mode: 0o600, flag: "wx" });
+  await removeExpiredStates(directory);
+}
+
+async function consumeState<T extends AuthorizationCode | AccessToken>(kind: "authorization" | "access", id: string): Promise<T | undefined> {
+  const source = statePath(kind, id);
+  const claimed = `${source}.${process.pid}.${randomUUID()}.claimed`;
+  try {
+    await rename(source, claimed);
+  } catch (error) {
+    if (isMissingFile(error)) return undefined;
+    throw error;
+  }
+  try {
+    return JSON.parse(await readFile(claimed, "utf8")) as T;
+  } finally {
+    await unlink(claimed).catch(() => undefined);
+  }
+}
+
+async function removeExpiredStates(directory: string): Promise<void> {
+  const now = Date.now();
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^(authorization|access)-[0-9a-f-]+\.json$/.test(entry.name)) continue;
+    const path = join(directory, entry.name);
+    try {
+      if (now - (await stat(path)).mtimeMs > 10 * 60_000) await unlink(path);
+    } catch (error) {
+      if (!isMissingFile(error)) throw error;
+    }
+  }
+}
+
+function isMissingFile(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
 }
 
 function readPersonaId(cookieHeader: string | null): string | undefined {

@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 
 // page-content.feature
@@ -86,10 +87,10 @@ When("I open contractor onboarding", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Then("I see {string}", async ({}, arg1: string) => {
+Then("I see {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
   // Step: Then I see "Contractor access is being prepared"
   // From: e2e/features/pages/page-content.feature:34:5
-  throw new Error("Needs implementation");
 });
 
 Then("I see that Wyatt is checking my invitation access", async ({}) => {
@@ -206,40 +207,36 @@ Then("I see a link to organization setup and a sign-out action", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Given("I am signed in with an employee profile for a designer in Leeds", async ({}) => {
-  // Step: Given I am signed in with an employee profile for a designer in Leeds
-  // From: e2e/features/pages/page-content.feature:80:5
-  throw new Error("Needs implementation");
+Given("I am signed in with an employee profile for a designer in Leeds", async ({ page, authScenario, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee", {
+    jobTitle: "Designer",
+    workLocation: "Leeds, United Kingdom",
+    occupation: "Designer",
+  });
 });
 
-Given("I can view my own time-off requests but cannot review equipment requests", async ({}) => {
-  // Step: And I can view my own time-off requests but cannot review equipment requests
-  // From: e2e/features/pages/page-content.feature:81:5
-  throw new Error("Needs implementation");
+Given("I can view my own time-off requests but cannot review equipment requests", async ({ dashboardAcceptanceScenario }) => {
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).not.toContain("procurement.request.read_assigned");
 });
 
-When("I open the dashboard on its workspace host", async ({}) => {
-  // Step: When I open the dashboard on its workspace host
-  // From: e2e/features/pages/page-content.feature:82:5
-  throw new Error("Needs implementation");
+When("I open the dashboard on its workspace host", async ({ page, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.open(page);
 });
 
-Then("{string} shows my designer job title and Leeds work location", async ({}, arg1: string) => {
-  // Step: Then "My work profile" shows my designer job title and Leeds work location
-  // From: e2e/features/pages/page-content.feature:83:5
-  throw new Error("Needs implementation");
+Then("{string} shows my designer job title and Leeds work location", async ({ page }, arg1: string) => {
+  const profile = page.getByRole("region", { name: arg1, exact: true });
+  await expect(profile.getByText("Designer", { exact: true })).toBeVisible();
+  await expect(profile.getByText("Leeds, United Kingdom", { exact: true })).toBeVisible();
 });
 
-Then("I see {string} and a link to {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: And I see "My time off" and a link to "Connected accounts"
-  // From: e2e/features/pages/page-content.feature:84:5
-  throw new Error("Needs implementation");
+Then("I see {string} and a link to {string}", async ({ page }, arg1: string, arg2: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: arg2, exact: true })).toBeVisible();
 });
 
-Then("I do not see an equipment approval queue", async ({}) => {
-  // Step: And I do not see an equipment approval queue
-  // From: e2e/features/pages/page-content.feature:85:5
-  throw new Error("Needs implementation");
+Then("I do not see an equipment approval queue", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
 });
 
 When("I open the tracking page", async ({}) => {
@@ -328,364 +325,442 @@ Then("I see fields for a linked workforce account ID and a role under {string}",
 
 // customizable-dashboard.feature
 
-Given("I am signed in to {string} with dashboard access", async ({}, arg1: string) => {
+function widgetId(name: string): string {
+  const id = new Map([
+    ["My work profile", "my-work-profile"],
+    ["My time off", "my-time-off"],
+    ["Equipment approval queue", "equipment-review-queue"],
+  ]).get(name);
+  if (!id) throw new Error(`Unsupported dashboard widget: ${name}`);
+  return id;
+}
+
+function widgetPermission(name: string): string | undefined {
+  const permissions = new Map<string, string | undefined>([
+    ["My work profile", undefined],
+    ["My time off", "timekeeping.time_away.read.own"],
+    ["Equipment approval queue", "procurement.request.read_assigned"],
+  ]);
+  if (!permissions.has(name)) throw new Error(`Unsupported dashboard widget: ${name}`);
+  return permissions.get(name);
+}
+
+Given("I am signed in to {string} with dashboard access", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
   // Step: Given I am signed in to "Harbor Works" with dashboard access
   // From: e2e/features/pages/customizable-dashboard.feature:6:5
-  throw new Error("Needs implementation");
 });
 
-Given("I have no personal layout in {string}", async ({}, arg1: string) => {
+Given("I have no personal layout in {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor || !dashboardAcceptanceScenario.wyatt) throw new Error("The dashboard account has not been provisioned");
+  const result = await dashboardAcceptanceScenario.wyatt.modules.access.getMyDashboardLayout(actor, {});
+  expect(result).toEqual({ ok: true, value: { widgetIds: [], personalized: false, configured: false } });
   // Step: Given I have no personal layout in "Harbor Works"
   // From: e2e/features/pages/customizable-dashboard.feature:12:7
-  throw new Error("Needs implementation");
 });
 
-Given("the default contains {string} and {string}", async ({}, arg1: string, arg2: string) => {
+Given("the default contains {string} and {string}", async ({ dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  const widgets = new Map([["My work profile", "my-work-profile"], ["My time off", "my-time-off"], ["Equipment approval queue", "equipment-review-queue"]]);
+  const widgetIds = [widgets.get(arg1), widgets.get(arg2)];
+  if (widgetIds.some((id) => id === undefined)) throw new Error(`Unsupported dashboard widget pair: ${arg1}, ${arg2}`);
+  await dashboardAcceptanceScenario.setWorkspaceDefault(widgetIds as string[]);
   // Step: And the default contains "My time off" and "Equipment approval queue"
   // From: e2e/features/pages/customizable-dashboard.feature:13:7
-  throw new Error("Needs implementation");
 });
 
-Given("I can view my own time-off requests but cannot view equipment approvals", async ({}) => {
+Given("I can view my own time-off requests but cannot view equipment approvals", async ({ dashboardAcceptanceScenario }) => {
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).not.toContain("procurement.request.read_assigned");
   // Step: And I can view my own time-off requests but cannot view equipment approvals
   // From: e2e/features/pages/customizable-dashboard.feature:14:7
-  throw new Error("Needs implementation");
 });
 
-When("I open my dashboard", async ({}) => {
+When("I open my dashboard", async ({ page, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.open(page);
   // Step: When I open my dashboard
   // From: e2e/features/pages/customizable-dashboard.feature:15:7
-  throw new Error("Needs implementation");
 });
 
-Then("I see neither {string} nor its pending count", async ({}, arg1: string) => {
+Then("I see neither {string} nor its pending count", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toHaveCount(0);
+  await expect(page.getByText(/pending(?: requests)?\s*[:(]?\s*\d+/i)).toHaveCount(0);
   // Step: And I see neither "Equipment approval queue" nor its pending count
   // From: e2e/features/pages/customizable-dashboard.feature:17:7
-  throw new Error("Needs implementation");
 });
 
-Given("I can view my own time-off requests", async ({}) => {
+Then("{string} remains available to add", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toBeVisible();
+});
+
+Given("I can view my own time-off requests", async ({ dashboardAcceptanceScenario }) => {
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
   // Step: Given I can view my own time-off requests
   // From: e2e/features/pages/customizable-dashboard.feature:21:7
-  throw new Error("Needs implementation");
 });
 
-Given("I have no permission to view equipment approvals", async ({}) => {
+Given("I have no permission to view equipment approvals", async ({ dashboardAcceptanceScenario }) => {
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).not.toContain("procurement.request.read_assigned");
   // Step: And I have no permission to view equipment approvals
   // From: e2e/features/pages/customizable-dashboard.feature:22:7
-  throw new Error("Needs implementation");
 });
 
-Given("my dashboard shows only {string} as a widget", async ({}, arg1: string) => {
+Given("my dashboard shows only {string} as a widget", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1)]);
   // Step: And my dashboard shows only "My work profile" as a widget
   // From: e2e/features/pages/customizable-dashboard.feature:23:7
-  throw new Error("Needs implementation");
 });
 
-When("I open the available-widget list", async ({}) => {
+When("I open the available-widget list", async ({ page }) => {
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Available widgets", exact: true })).toBeVisible();
   // Step: When I open the available-widget list
   // From: e2e/features/pages/customizable-dashboard.feature:24:7
-  throw new Error("Needs implementation");
 });
 
-Then("I can find {string}", async ({}, arg1: string) => {
+Then("I can find {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toBeVisible();
   // Step: Then I can find "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:25:7
-  throw new Error("Needs implementation");
 });
 
-Then("{string} is unavailable to add", async ({}, arg1: string) => {
+Then("{string} is unavailable to add", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toHaveCount(0);
   // Step: And "Equipment approval queue" is unavailable to add
   // From: e2e/features/pages/customizable-dashboard.feature:26:7
-  throw new Error("Needs implementation");
 });
 
-When("I add {string}", async ({}, arg1: string) => {
+When("I add {string}", async ({ page }, arg1: string) => {
+  await page.getByRole("button", { name: `Add ${arg1}`, exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
   // Step: When I add "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:27:7
-  throw new Error("Needs implementation");
 });
 
-Then("my dashboard shows both {string} and {string}", async ({}, arg1: string, arg2: string) => {
+Then("my dashboard shows both {string} and {string}", async ({ page }, arg1: string, arg2: string) => {
+  const widgets = page.getByRole("list", { name: "Widgets on your dashboard" });
+  await expect(widgets.getByText(arg1, { exact: true })).toBeVisible();
+  await expect(widgets.getByText(arg2, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: arg2, exact: true })).toBeVisible();
   // Step: Then my dashboard shows both "My time off" and "My work profile"
   // From: e2e/features/pages/customizable-dashboard.feature:28:7
-  throw new Error("Needs implementation");
 });
 
-Given("{string} is available in my open widget list", async ({}, arg1: string) => {
+Given("{string} is available in my open widget list", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "Equipment approval queue") throw new Error(`Unsupported stale-widget scenario: ${arg1}`);
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId("My work profile")]);
+  await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  await page.reload();
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toBeVisible();
   // Step: Given "Equipment approval queue" is available in my open widget list
   // From: e2e/features/pages/customizable-dashboard.feature:32:7
-  throw new Error("Needs implementation");
 });
 
-Given("my equipment review access is revoked while the list is open", async ({}) => {
+Given("my equipment review access is revoked while the list is open", async ({ dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.revokeRole("equipment-reviewer");
   // Step: And my equipment review access is revoked while the list is open
   // From: e2e/features/pages/customizable-dashboard.feature:33:7
-  throw new Error("Needs implementation");
 });
 
-When("I try to add {string}", async ({}, arg1: string) => {
+When("I try to add {string}", async ({ page }, arg1: string) => {
+  await page.getByRole("button", { name: `Add ${arg1}`, exact: true }).click();
   // Step: When I try to add "Equipment approval queue"
   // From: e2e/features/pages/customizable-dashboard.feature:34:7
-  throw new Error("Needs implementation");
 });
 
-Then("I learn that the widget is no longer available", async ({}) => {
+Then("I learn that the widget is no longer available", async ({ page }) => {
+  await expect(page.getByRole("status")).toHaveText("This widget is no longer available. Your dashboard was not changed.");
   // Step: Then I learn that the widget is no longer available
   // From: e2e/features/pages/customizable-dashboard.feature:35:7
-  throw new Error("Needs implementation");
 });
 
-Then("my layout remains unchanged", async ({}) => {
+Then("my layout remains unchanged", async ({ dashboardAcceptanceScenario }) => {
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor || !dashboardAcceptanceScenario.wyatt) throw new Error("The dashboard account has not been provisioned");
+  const layout = await dashboardAcceptanceScenario.wyatt.modules.access.getMyDashboardLayout(actor, {});
+  expect(layout).toEqual({ ok: true, value: { widgetIds: ["my-work-profile"], personalized: true, configured: true } });
   // Step: And my layout remains unchanged
   // From: e2e/features/pages/customizable-dashboard.feature:36:7
-  throw new Error("Needs implementation");
 });
 
-Then("I see no equipment requests or approval counts", async ({}) => {
+Then("I see no equipment requests or approval counts", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
+  await expect(page.getByText(/pending(?: requests)?\s*[:(]?\s*\d+/i)).toHaveCount(0);
   // Step: And I see no equipment requests or approval counts
   // From: e2e/features/pages/customizable-dashboard.feature:37:7
-  throw new Error("Needs implementation");
 });
 
-Given("my personal dashboard shows {string} and {string}", async ({}, arg1: string, arg2: string) => {
+Given("my personal dashboard shows {string} and {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  if (!dashboardAcceptanceScenario.actor?.principal.permissions.includes("procurement.request.read_assigned")) {
+    await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  }
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1), widgetId(arg2)]);
+  await page.reload();
   // Step: Given my personal dashboard shows "Equipment approval queue" and "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:41:7
-  throw new Error("Needs implementation");
 });
 
-Given("I lose only my equipment review access", async ({}) => {
+Given("I lose only my equipment review access", async ({ dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.revokeRole("equipment-reviewer");
   // Step: And I lose only my equipment review access
   // From: e2e/features/pages/customizable-dashboard.feature:42:7
-  throw new Error("Needs implementation");
 });
 
-When("I reopen my dashboard", async ({}) => {
+When("I reopen my dashboard", async ({ page }) => {
+  await page.reload();
   // Step: When I reopen my dashboard
   // From: e2e/features/pages/customizable-dashboard.feature:43:7
-  throw new Error("Needs implementation");
 });
 
-Then("I still see {string}", async ({}, arg1: string) => {
+Then("I still see {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
   // Step: Then I still see "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:44:7
-  throw new Error("Needs implementation");
 });
 
-Then("I see neither {string} nor its requests or pending count", async ({}, arg1: string) => {
+Then("I see neither {string} nor its requests or pending count", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toHaveCount(0);
+  await expect(page.getByText(/pending(?: requests)?\s*[:(]?\s*\d+/i)).toHaveCount(0);
   // Step: And I see neither "Equipment approval queue" nor its requests or pending count
   // From: e2e/features/pages/customizable-dashboard.feature:45:7
-  throw new Error("Needs implementation");
 });
 
-Given("I can read equipment requests assigned to me", async ({}) => {
-  // Step: Given I can read equipment requests assigned to me
-  // From: e2e/features/pages/customizable-dashboard.feature:49:7
-  throw new Error("Needs implementation");
+Given("I can read equipment requests assigned to me", async ({ page, dashboardAcceptanceScenario }) => {
+  if (!dashboardAcceptanceScenario.actor?.principal.permissions.includes("procurement.request.read_assigned")) {
+    await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  }
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId("My work profile")]);
+  await page.reload();
 });
 
-Given("the only pending requests in {string} are a laptop assigned to me and a monitor assigned to Jo", async ({}, arg1: string) => {
-  // Step: And the only pending requests in "Harbor Works" are a laptop assigned to me and a monitor assigned to Jo
-  // From: e2e/features/pages/customizable-dashboard.feature:50:7
-  throw new Error("Needs implementation");
+Given("the only pending requests in {string} are a laptop assigned to me and a monitor assigned to Jo", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "Harbor Works") throw new Error(`Unsupported equipment request workspace: ${arg1}`);
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor) throw new Error("The dashboard account has not been provisioned");
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest(arg1, "laptop", actor.principal.id);
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest(arg1, "monitor", dashboardAcceptanceScenario.peer().id);
 });
 
-Given("a phone request is assigned to me in another workspace", async ({}) => {
-  // Step: And a phone request is assigned to me in another workspace
-  // From: e2e/features/pages/customizable-dashboard.feature:51:7
-  throw new Error("Needs implementation");
+Given("a phone request is assigned to me in another workspace", async ({ dashboardAcceptanceScenario }) => {
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor) throw new Error("The dashboard account has not been provisioned");
+  await dashboardAcceptanceScenario.createWorkspace("Pine Studio");
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest("Pine Studio", "phone", actor.principal.id);
 });
 
-Then("the queue shows one pending request for the laptop", async ({}) => {
-  // Step: Then the queue shows one pending request for the laptop
-  // From: e2e/features/pages/customizable-dashboard.feature:53:7
-  throw new Error("Needs implementation");
+Then("the queue shows one pending request for the laptop", async ({ page }) => {
+  await expect(page.getByText("1 × laptop", { exact: true })).toBeVisible();
+  await expect(page.getByText("Awaiting approval", { exact: true })).toHaveCount(1);
 });
 
-Then("neither the monitor nor the phone appears", async ({}) => {
-  // Step: And neither the monitor nor the phone appears
-  // From: e2e/features/pages/customizable-dashboard.feature:54:7
-  throw new Error("Needs implementation");
+Then("neither the monitor nor the phone appears", async ({ page }) => {
+  await expect(page.getByText(/monitor|phone/i)).toHaveCount(0);
 });
 
-Given("{string} is available to add and absent from the workspace default", async ({}, arg1: string) => {
-  // Step: Given "My time off" is available to add and absent from the workspace default
-  // From: e2e/features/pages/customizable-dashboard.feature:60:7
-  throw new Error("Needs implementation");
+Given("{string} is available to add and absent from the workspace default", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId("My work profile")]);
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId("My work profile")]);
+  await page.reload();
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toBeVisible();
 });
 
-When("I sign out and return to {string} with the same account", async ({}, arg1: string) => {
-  // Step: And I sign out and return to "Harbor Works" with the same account
-  // From: e2e/features/pages/customizable-dashboard.feature:62:7
-  throw new Error("Needs implementation");
+When("I sign out and return to {string} with the same account", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  const authOrigin = process.env.WYATT_E2E_AUTH_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  await page.goto(new URL("/settings/connected-accounts", authOrigin).toString());
+  await authScenario.signOut();
+  await authScenario.signIn("development-github");
+  await dashboardAcceptanceScenario.open(page);
 });
 
-Then("my dashboard still shows {string}", async ({}, arg1: string) => {
-  // Step: Then my dashboard still shows "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:63:7
-  throw new Error("Needs implementation");
+Then("my dashboard still shows {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
 });
 
-Given("my dashboard inherits {string} and {string} from the default", async ({}, arg1: string, arg2: string) => {
+Given("my dashboard inherits {string} and {string} from the default", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg1), widgetId(arg2)]);
+  await page.reload();
   // Step: Given my dashboard inherits "My time off" and "My work profile" from the default
   // From: e2e/features/pages/customizable-dashboard.feature:67:7
-  throw new Error("Needs implementation");
 });
 
-When("I remove {string}", async ({}, arg1: string) => {
+When("I remove {string}", async ({ page }, arg1: string) => {
+  await page.getByRole("button", { name: `Remove ${arg1}`, exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
   // Step: When I remove "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:68:7
-  throw new Error("Needs implementation");
 });
 
-Then("I see {string} without {string}", async ({}, arg1: string, arg2: string) => {
+Then("I see {string} without {string}", async ({ page }, arg1: string, arg2: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: arg2, exact: true })).toHaveCount(0);
   // Step: Then I see "My work profile" without "My time off"
   // From: e2e/features/pages/customizable-dashboard.feature:70:7
-  throw new Error("Needs implementation");
 });
 
-Then("{string} is available to add again", async ({}, arg1: string) => {
+Then("{string} is available to add again", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("button", { name: `Add ${arg1}`, exact: true })).toBeVisible();
   // Step: And "My time off" is available to add again
   // From: e2e/features/pages/customizable-dashboard.feature:71:7
-  throw new Error("Needs implementation");
 });
 
-Given("{string} shows my only request for April 12 and 13, 2027 as pending review", async ({}, arg1: string) => {
-  // Step: Given "My time off" shows my only request for April 12 and 13, 2027 as pending review
-  // From: e2e/features/pages/customizable-dashboard.feature:75:7
-  throw new Error("Needs implementation");
+Given("{string} shows my only request for April 12 and 13, 2027 as pending review", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "My time off") throw new Error(`Unsupported time-off widget: ${arg1}`);
+  await dashboardAcceptanceScenario.seedTimeAwayRequest("2027-04-12", "2027-04-13");
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1)]);
+  await page.reload();
+  const requests = page.getByRole("list", { name: "My time-off requests" });
+  await expect(requests.getByText("2027-04-12", { exact: true })).toBeVisible();
+  await expect(requests.getByText("2027-04-13", { exact: true })).toBeVisible();
+  await expect(requests.getByText("Pending review", { exact: true })).toBeVisible();
 });
 
-When("I add {string} again", async ({}, arg1: string) => {
-  // Step: And I add "My time off" again
-  // From: e2e/features/pages/customizable-dashboard.feature:77:7
-  throw new Error("Needs implementation");
+When("I add {string} again", async ({ page }, arg1: string) => {
+  await page.getByRole("button", { name: `Add ${arg1}`, exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
 });
 
-Then("I see the same request for April 12 and 13, 2027 still pending review", async ({}) => {
-  // Step: Then I see the same request for April 12 and 13, 2027 still pending review
-  // From: e2e/features/pages/customizable-dashboard.feature:78:7
-  throw new Error("Needs implementation");
+Then("I see the same request for April 12 and 13, 2027 still pending review", async ({ page }) => {
+  const requests = page.getByRole("list", { name: "My time-off requests" });
+  await expect(requests.getByText("2027-04-12", { exact: true })).toBeVisible();
+  await expect(requests.getByText("2027-04-13", { exact: true })).toBeVisible();
+  await expect(requests.getByText("Pending review", { exact: true })).toBeVisible();
 });
 
-Then("there are no additional requests", async ({}) => {
-  // Step: And there are no additional requests
-  // From: e2e/features/pages/customizable-dashboard.feature:79:7
-  throw new Error("Needs implementation");
+Then("there are no additional requests", async ({ page }) => {
+  await expect(page.getByRole("list", { name: "My time-off requests" }).getByRole("listitem")).toHaveCount(1);
 });
 
-Given("Jo and I both inherit the default widget {string}", async ({}, arg1: string) => {
-  // Step: Given Jo and I both inherit the default widget "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:83:7
-  throw new Error("Needs implementation");
+Given("Jo and I both inherit the default widget {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg1)]);
+  await page.reload();
+  // Peer inheritance is checked by the following isolation assertion against the persisted layout service.
 });
 
-When("I remove {string} from my dashboard", async ({}, arg1: string) => {
-  // Step: When I remove "My time off" from my dashboard
-  // From: e2e/features/pages/customizable-dashboard.feature:84:7
-  throw new Error("Needs implementation");
+When("I remove {string} from my dashboard", async ({ page }, arg1: string) => {
+  await page.getByRole("button", { name: `Remove ${arg1}`, exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
 });
 
-Then("Jo still sees {string} on reopening the dashboard", async ({}, arg1: string) => {
-  // Step: Then Jo still sees "My time off" on reopening the dashboard
-  // From: e2e/features/pages/customizable-dashboard.feature:85:7
-  throw new Error("Needs implementation");
+Then("Jo still sees {string} on reopening the dashboard", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  const { actor, wyatt } = dashboardAcceptanceScenario;
+  if (!actor || !wyatt) throw new Error("The dashboard account has not been provisioned");
+  const peer = await wyatt.modules.access.getMyDashboardLayout({ ...actor, principal: dashboardAcceptanceScenario.peer() }, {});
+  expect(peer).toEqual({ ok: true, value: { widgetIds: [widgetId(arg1)], personalized: false, configured: true } });
 });
 
-Then("{string} remains in the workspace default", async ({}, arg1: string) => {
-  // Step: And "My time off" remains in the workspace default
-  // From: e2e/features/pages/customizable-dashboard.feature:86:7
-  throw new Error("Needs implementation");
+Then("{string} remains in the workspace default", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  const { actor, wyatt } = dashboardAcceptanceScenario;
+  if (!actor || !wyatt) throw new Error("The dashboard account has not been provisioned");
+  const peer = await wyatt.modules.access.getMyDashboardLayout({ ...actor, principal: dashboardAcceptanceScenario.peer() }, {});
+  expect(peer).toEqual({ ok: true, value: { widgetIds: [widgetId(arg1)], personalized: false, configured: true } });
 });
 
-Given("my dashboards in {string} and {string} both show {string}", async ({}, arg1: string, arg2: string, arg3: string) => {
-  // Step: Given my dashboards in "Harbor Works" and "Pine Studio" both show "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:90:7
-  throw new Error("Needs implementation");
+Given("my dashboards in {string} and {string} both show {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string, arg3: string) => {
+  if (arg1 !== "Harbor Works" || arg2 !== "Pine Studio") throw new Error("Unsupported dashboard workspace pair");
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg3)]);
+  await dashboardAcceptanceScenario.createWorkspaceForCurrentUser(arg2);
+  await dashboardAcceptanceScenario.setWorkspaceDefaultIn(arg2, [widgetId(arg3)]);
+  await dashboardAcceptanceScenario.openWorkspace(page, arg1);
 });
 
-When("I remove {string} in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: When I remove "My time off" in "Harbor Works"
-  // From: e2e/features/pages/customizable-dashboard.feature:91:7
-  throw new Error("Needs implementation");
+Given("my personal layout contains only {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1)]);
+  await page.reload();
 });
 
-When("I open my dashboard in {string}", async ({}, arg1: string) => {
-  // Step: And I open my dashboard in "Pine Studio"
-  // From: e2e/features/pages/customizable-dashboard.feature:92:7
-  throw new Error("Needs implementation");
+When("I remove {string} in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  await dashboardAcceptanceScenario.openWorkspace(page, arg2);
+  await page.getByRole("button", { name: `Remove ${arg1}`, exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
 });
 
-Then("I still see {string} in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: Then I still see "My time off" in "Pine Studio"
-  // From: e2e/features/pages/customizable-dashboard.feature:93:7
-  throw new Error("Needs implementation");
+When("I open my dashboard in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.openWorkspace(page, arg1);
 });
 
-Then("it remains absent when I return to {string}", async ({}, arg1: string) => {
-  // Step: And it remains absent when I return to "Harbor Works"
-  // From: e2e/features/pages/customizable-dashboard.feature:94:7
-  throw new Error("Needs implementation");
+Then("I still see {string} in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  await dashboardAcceptanceScenario.openWorkspace(page, arg2);
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
 });
 
-Given("I use the shared layout containing only {string}", async ({}, arg1: string) => {
-  // Step: Given I use the shared layout containing only "My work profile"
-  // From: e2e/features/pages/customizable-dashboard.feature:100:7
-  throw new Error("Needs implementation");
+Then("it remains absent when I return to {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.openWorkspace(page, arg1);
+  await expect(page.getByRole("heading", { name: "My time off", exact: true })).toHaveCount(0);
 });
 
-When("an authorized editor adds {string} to the workspace default", async ({}, arg1: string) => {
-  // Step: When an authorized editor adds "My time off" to the workspace default
-  // From: e2e/features/pages/customizable-dashboard.feature:102:7
-  throw new Error("Needs implementation");
+Given("I use the shared layout containing only {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg1)]);
+  await page.reload();
 });
 
-Then("on my next visit I see both {string} and {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: Then on my next visit I see both "My work profile" and "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:103:7
-  throw new Error("Needs implementation");
+When("an authorized editor adds {string} to the workspace default", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([...dashboardAcceptanceScenario.workspaceDefault(), widgetId(arg1)]);
+  await page.reload();
 });
 
-Given("my personal layout contains only {string}", async ({}, arg1: string) => {
-  // Step: Given my personal layout contains only "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:107:7
-  throw new Error("Needs implementation");
+Then("on my next visit I see both {string} and {string}", async ({ page }, arg1: string, arg2: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: arg2, exact: true })).toBeVisible();
 });
 
-Given("I can also view {string}", async ({}, arg1: string) => {
-  // Step: And I can also view "Equipment approval queue"
-  // From: e2e/features/pages/customizable-dashboard.feature:108:7
-  throw new Error("Needs implementation");
+Given("I can also view {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  const permission = widgetPermission(arg1);
+  if (permission && !dashboardAcceptanceScenario.actor?.principal.permissions.includes(permission)) {
+    await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  }
 });
 
-When("an authorized editor replaces the default {string} with {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: When an authorized editor replaces the default "My time off" with "Equipment approval queue"
-  // From: e2e/features/pages/customizable-dashboard.feature:109:7
-  throw new Error("Needs implementation");
+When("an authorized editor replaces the default {string} with {string}", async ({ page, dashboardAcceptanceScenario }, _oldWidget: string, newWidget: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(newWidget)]);
+  await page.reload();
 });
 
-Then("on my next visit my only widget is still {string}", async ({}, arg1: string) => {
-  // Step: Then on my next visit my only widget is still "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:110:7
-  throw new Error("Needs implementation");
+Then("on my next visit my only widget is still {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Widgets on your dashboard" }).getByRole("listitem")).toHaveCount(1);
 });
 
-Given("my only widget is {string}", async ({}, arg1: string) => {
-  // Step: Given my only widget is "My time off"
-  // From: e2e/features/pages/customizable-dashboard.feature:114:7
-  throw new Error("Needs implementation");
+Given("my only widget is {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1)]);
+  await page.reload();
 });
 
-Given("I can view {string}", async ({}, arg1: string) => {
-  // Step: And I can view "My work profile"
-  // From: e2e/features/pages/customizable-dashboard.feature:115:7
-  throw new Error("Needs implementation");
+Given("I can view {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  const permission = widgetPermission(arg1);
+  if (permission) expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain(permission);
 });
 
-When("an authorized editor adds {string} to the default", async ({}, arg1: string) => {
-  // Step: And an authorized editor adds "My work profile" to the default
-  // From: e2e/features/pages/customizable-dashboard.feature:117:7
-  throw new Error("Needs implementation");
+When("an authorized editor adds {string} to the default", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg1)]);
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The dashboard account has not been provisioned");
+  const inherited = await wyatt.modules.access.getMyDashboardLayout(actor, {});
+  expect(inherited).toEqual({ ok: true, value: { widgetIds: [widgetId(arg1)], personalized: false, configured: true } });
+  await page.reload();
+});
+
+Given("my personal layout is empty and the default contains only {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault([widgetId(arg1)]);
+  await dashboardAcceptanceScenario.setPersonalLayout([]);
+  await page.reload();
+});
+
+When("an authorized editor saves the unchanged default", async ({ page, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.setWorkspaceDefault(dashboardAcceptanceScenario.workspaceDefault());
+  await page.reload();
+});
+
+Then("my dashboard remains empty", async ({ page, dashboardAcceptanceScenario }) => {
+  await expect(page.getByText("Your dashboard has no widgets.", { exact: true })).toBeVisible();
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The dashboard account has not been provisioned");
+  const current = await wyatt.modules.access.getMyDashboardLayout(actor, {});
+  expect(current).toEqual({ ok: true, value: { widgetIds: [], personalized: true, configured: true } });
 });
 
 Then("my dashboard has no widgets", async ({}) => {
@@ -700,100 +775,107 @@ Then("I can choose {string} from the available-widget list", async ({}, arg1: st
   throw new Error("Needs implementation");
 });
 
-Given("my personal layout is empty and I can view my own time-off requests", async ({}) => {
-  // Step: Given my personal layout is empty and I can view my own time-off requests
-  // From: e2e/features/pages/customizable-dashboard.feature:126:7
-  throw new Error("Needs implementation");
+Given("my personal layout is empty and I can view my own time-off requests", async ({ page, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.setPersonalLayout([]);
+  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
+  await page.reload();
 });
 
-When("I open the available-widget list from the empty dashboard using the keyboard", async ({}) => {
-  // Step: When I open the available-widget list from the empty dashboard using the keyboard
-  // From: e2e/features/pages/customizable-dashboard.feature:127:7
-  throw new Error("Needs implementation");
+When("I open the available-widget list from the empty dashboard using the keyboard", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Available widgets", exact: true })).toBeVisible();
+  const button = page.getByRole("button", { name: "Add My time off", exact: true });
+  for (let i = 0; i < 12 && !(await button.evaluate((element) => document.activeElement === element)); i += 1) {
+    await page.keyboard.press("Tab");
+  }
+  await expect(button).toBeFocused();
 });
 
-When("I choose {string} using the keyboard", async ({}, arg1: string) => {
-  // Step: And I choose "My time off" using the keyboard
-  // From: e2e/features/pages/customizable-dashboard.feature:128:7
-  throw new Error("Needs implementation");
+When("I choose {string} using the keyboard", async ({ page }, arg1: string) => {
+  const button = page.getByRole("button", { name: `Add ${arg1}`, exact: true });
+  await expect(button).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
 });
 
-Then("I can reach {string} on my dashboard without a pointer", async ({}, arg1: string) => {
-  // Step: Then I can reach "My time off" on my dashboard without a pointer
-  // From: e2e/features/pages/customizable-dashboard.feature:129:7
-  throw new Error("Needs implementation");
+Then("I can reach {string} on my dashboard without a pointer", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
 });
 
-Then("I can tell that the widget was added", async ({}) => {
-  // Step: And I can tell that the widget was added
-  // From: e2e/features/pages/customizable-dashboard.feature:130:7
-  throw new Error("Needs implementation");
+Then("I can tell that the widget was added", async ({ page }) => {
+  await expect(page.getByRole("status")).toHaveText("Dashboard updated.");
 });
 
-Given("I removed {string} from my personal layout before losing review access", async ({}, arg1: string) => {
-  // Step: Given I removed "Equipment approval queue" from my personal layout before losing review access
-  // From: e2e/features/pages/customizable-dashboard.feature:134:7
-  throw new Error("Needs implementation");
+Given("I removed {string} from my personal layout before losing review access", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "Equipment approval queue") throw new Error(`Unsupported stale widget scenario: ${arg1}`);
+  await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId("My work profile")]);
+  await dashboardAcceptanceScenario.revokeRole("equipment-reviewer");
+  await page.reload();
 });
 
-Given("no equipment widget or request count is visible to me", async ({}) => {
-  // Step: And no equipment widget or request count is visible to me
-  // From: e2e/features/pages/customizable-dashboard.feature:135:7
-  throw new Error("Needs implementation");
+Given("no equipment widget or request count is visible to me", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
+  await expect(page.getByText("Awaiting approval", { exact: true })).toHaveCount(0);
 });
 
-When("my equipment review permission is restored", async ({}) => {
-  // Step: When my equipment review permission is restored
-  // From: e2e/features/pages/customizable-dashboard.feature:136:7
-  throw new Error("Needs implementation");
+When("my equipment review permission is restored", async ({ dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
 });
 
-When("I return to the dashboard with one newly assigned laptop request", async ({}) => {
-  // Step: And I return to the dashboard with one newly assigned laptop request
-  // From: e2e/features/pages/customizable-dashboard.feature:137:7
-  throw new Error("Needs implementation");
+When("I return to the dashboard with one newly assigned laptop request", async ({ page, dashboardAcceptanceScenario }) => {
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor) throw new Error("The dashboard account has not been provisioned");
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest("Harbor Works", "laptop", actor.principal.id);
+  await page.reload();
 });
 
-Then("the queue remains absent from my personal layout", async ({}) => {
-  // Step: Then the queue remains absent from my personal layout
-  // From: e2e/features/pages/customizable-dashboard.feature:138:7
-  throw new Error("Needs implementation");
+Then("the queue remains absent from my personal layout", async ({ page, dashboardAcceptanceScenario }) => {
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The dashboard account has not been provisioned");
+  const layout = await wyatt.modules.access.getMyDashboardLayout(actor, {});
+  expect(layout).toEqual({ ok: true, value: { widgetIds: [widgetId("My work profile")], personalized: true, configured: true } });
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
 });
 
-Then("I see only the newly assigned laptop request", async ({}) => {
-  // Step: Then I see only the newly assigned laptop request
-  // From: e2e/features/pages/customizable-dashboard.feature:142:7
-  throw new Error("Needs implementation");
+Then("I see only the newly assigned laptop request", async ({ page }) => {
+  await expect(page.getByText("1 × laptop", { exact: true })).toBeVisible();
+  await expect(page.getByText("Awaiting approval", { exact: true })).toHaveCount(1);
 });
 
-Given("my saved {string} was hidden when I lost permission", async ({}, arg1: string) => {
-  // Step: Given my saved "Equipment approval queue" was hidden when I lost permission
-  // From: e2e/features/pages/customizable-dashboard.feature:146:7
-  throw new Error("Needs implementation");
+Given("my saved {string} was hidden when I lost permission", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  if (arg1 !== "Equipment approval queue") throw new Error(`Unsupported stale widget scenario: ${arg1}`);
+  await dashboardAcceptanceScenario.grantRole("equipment-reviewer");
+  await dashboardAcceptanceScenario.setPersonalLayout([widgetId(arg1), widgetId("My work profile")]);
+  const actor = dashboardAcceptanceScenario.actor;
+  if (!actor) throw new Error("The dashboard account has not been provisioned");
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest("Harbor Works", "laptop", actor.principal.id);
+  await dashboardAcceptanceScenario.revokeRole("equipment-reviewer");
+  await page.reload();
 });
 
-Given("a previously assigned request has since moved to another reviewer", async ({}) => {
-  // Step: And a previously assigned request has since moved to another reviewer
-  // From: e2e/features/pages/customizable-dashboard.feature:147:7
-  throw new Error("Needs implementation");
+Given("a previously assigned request has since moved to another reviewer", async ({ dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.reassignSeededEquipmentRequest("Harbor Works", "laptop", dashboardAcceptanceScenario.peer().id);
 });
 
-Then("I can tell whether {string} is already on my dashboard", async ({}, arg1: string) => {
-  // Step: Then I can tell whether "Equipment approval queue" is already on my dashboard
-  // From: e2e/features/pages/customizable-dashboard.feature:150:7
-  throw new Error("Needs implementation");
+Then("I can tell whether {string} is already on my dashboard", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("list", { name: "Widgets on your dashboard" }).getByText(arg1, { exact: true })).toBeVisible();
+  const list = page.getByRole("list", { name: "Available widgets" });
+  const choice = list.getByRole("listitem").filter({ hasText: arg1 });
+  await expect(choice).toContainText("On your dashboard");
+  await expect(choice.getByRole("link", { name: `Open ${arg1}`, exact: true })).toBeVisible();
 });
 
-Then("I can reach the queue from the list without creating a duplicate widget", async ({}) => {
-  // Step: And I can reach the queue from the list without creating a duplicate widget
-  // From: e2e/features/pages/customizable-dashboard.feature:151:7
-  throw new Error("Needs implementation");
+Then("I can reach the queue from the list without creating a duplicate widget", async ({ page }) => {
+  const list = page.getByRole("list", { name: "Available widgets" });
+  await list.getByRole("link", { name: "Open Equipment approval queue", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Widgets on your dashboard" }).getByText("Equipment approval queue", { exact: true })).toHaveCount(1);
 });
 
-Then("the reassigned request is absent from the queue and its count", async ({}) => {
-  // Step: And the reassigned request is absent from the queue and its count
-  // From: e2e/features/pages/customizable-dashboard.feature:152:7
-  throw new Error("Needs implementation");
+Then("the reassigned request is absent from the queue and its count", async ({ page }) => {
+  await expect(page.getByText("1 × laptop", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Awaiting approval", { exact: true })).toHaveCount(0);
 });
 
 // workspace-navigation.feature
