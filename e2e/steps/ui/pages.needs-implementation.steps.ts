@@ -1508,60 +1508,6 @@ Then("I see no evidence from another starter's case", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Given("my outstanding contractor tasks cover {string} and {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: Given my outstanding contractor tasks cover "Site safety" and "Equipment care"
-  // From: e2e/features/pages/paperwork.feature:25:5
-  throw new Error("Needs implementation");
-});
-
-Given("another contractor has a similar task outside my access", async ({}) => {
-  // Step: And another contractor has a similar task outside my access
-  // From: e2e/features/pages/paperwork.feature:26:5
-  throw new Error("Needs implementation");
-});
-
-When("I view my contractor checklist", async ({}) => {
-  // Step: When I view my contractor checklist
-  // From: e2e/features/pages/paperwork.feature:27:5
-  throw new Error("Needs implementation");
-});
-
-Then("I can distinguish {string} from {string} before opening either task", async ({}, arg1: string, arg2: string) => {
-  // Step: Then I can distinguish "Site safety" from "Equipment care" before opening either task
-  // From: e2e/features/pages/paperwork.feature:28:5
-  throw new Error("Needs implementation");
-});
-
-When("I open the {string} task", async ({}, arg1: string) => {
-  // Step: When I open the "Site safety" task
-  // From: e2e/features/pages/paperwork.feature:29:5
-  throw new Error("Needs implementation");
-});
-
-Then("I can identify its engagement and assigned document references", async ({}) => {
-  // Step: Then I can identify its engagement and assigned document references
-  // From: e2e/features/pages/paperwork.feature:30:5
-  throw new Error("Needs implementation");
-});
-
-Then("the instructions identify where to find {string} using its document reference", async ({}, arg1: string) => {
-  // Step: And the instructions identify where to find "Site safety handbook" using its document reference
-  // From: e2e/features/pages/paperwork.feature:31:5
-  throw new Error("Needs implementation");
-});
-
-Then("the task remains outstanding when opened", async ({}) => {
-  // Step: And the task remains outstanding when opened
-  // From: e2e/features/pages/paperwork.feature:32:5
-  throw new Error("Needs implementation");
-});
-
-Then("the other contractor's task is absent", async ({}) => {
-  // Step: And the other contractor's task is absent
-  // From: e2e/features/pages/paperwork.feature:33:5
-  throw new Error("Needs implementation");
-});
-
 Given("I saved a link to {string} while I was its assigned HR reviewer", async ({}, arg1: string) => {
   // Step: Given I saved a link to "Case 42" while I was its assigned HR reviewer
   // From: e2e/features/pages/paperwork.feature:37:5
