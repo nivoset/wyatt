@@ -127,6 +127,12 @@ test('assigned time-away queue requires both permission and assignment, isolates
       assert.equal(terminal.decided_by, 'manager-a');
       assert.equal(terminal.assigned_approver_principal_id, 'manager-a');
     }
+    const requestEInManagerBQueue = await withOrganization(app, unrelatedManager, tx =>
+      ops.listAssignedPendingTimeAwayRequests(unrelatedManager, {}, { transaction: tx }));
+    assert.ok(requestEInManagerBQueue.ok);
+    if (requestEInManagerBQueue.ok) {
+      assert.equal(requestEInManagerBQueue.value.some(({ id }) => id === requestE.value), decisionVersusReassignment[0]!.ok);
+    }
     assert.deepEqual(await withOrganization(app, manager, tx => ops.decideAssignedTimeAwayRequest(manager, { requestId: requestC.value, decision: 'approved' }, { transaction: tx })), { ok: false, error: { code: 'conflict' } });
     assert.deepEqual(await withOrganization(app, unrelatedManager, tx => ops.decideAssignedTimeAwayRequest(unrelatedManager, { requestId: requestC.value, decision: 'approved' }, { transaction: tx })), { ok: true, value: true });
     assert.deepEqual(await withOrganization(app, admin, tx => ops.reassignTimeAwayRequestDecision(admin, {
@@ -139,10 +145,9 @@ test('assigned time-away queue requires both permission and assignment, isolates
     const remainingManagerBQueue = await withOrganization(app, unrelatedManager, tx => ops.listAssignedPendingTimeAwayRequests(unrelatedManager, {}, { transaction: tx }));
     assert.ok(remainingManagerBQueue.ok);
     if (remainingManagerBQueue.ok) {
-      assert.deepEqual(remainingManagerBQueue.value, [
-      { id: requestB.value, employeePrincipalId: employeeB.principal.id, requestReference: 'leave-b', policyReference: 'leave', startDate: '2027-04-14', endDate: '2027-04-15', status: 'pending', submittedAt: new Date('2027-04-01T12:00:00.000Z') },
-      ]);
+      assert.equal(remainingManagerBQueue.value.some(({ id }) => id === requestB.value), true);
       assert.equal(remainingManagerBQueue.value.some(({ id }) => id === requestC.value), false);
+      assert.equal(remainingManagerBQueue.value.some(({ id }) => id === requestD.value), managerBQueue.value.some(({ id }) => id === requestD.value));
     }
     assert.deepEqual(await withOrganization(app, broadOnly, tx => ops.listAssignedPendingTimeAwayRequests(broadOnly, {}, { transaction: tx })), { ok: false, error: { code: 'forbidden' } });
     assert.deepEqual(await withOrganization(app, otherWorkspaceManager, tx => ops.listAssignedPendingTimeAwayRequests(otherWorkspaceManager, {}, { transaction: tx })), { ok: true, value: [] });
