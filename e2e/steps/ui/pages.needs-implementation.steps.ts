@@ -109,7 +109,7 @@ Given("I am signed in to Wyatt", async ({ authScenario }) => {
 });
 
 When("I open organization onboarding", async ({ page }) => {
-  await page.goto("/onboarding/organization");
+  await page.goto(new URL("/onboarding/organization", page.url()).toString());
 });
 
 Then("I see {string} and my signed-in email", async ({ page }, arg1: string) => {
@@ -128,7 +128,7 @@ Given("I am signed in with a verified contact email", async ({ authScenario }) =
 });
 
 When("I open the create organization page", async ({ page }) => {
-  await page.goto("/onboarding/organization/create");
+  await page.goto(new URL("/onboarding/organization/create", page.url()).toString());
 });
 
 Then("I see required fields for workspace name and primary operating jurisdiction", async ({ page }) => {
@@ -137,7 +137,7 @@ Then("I see required fields for workspace name and primary operating jurisdictio
 });
 
 When("I open the join organization page", async ({ page }) => {
-  await page.goto("/onboarding/organization/join");
+  await page.goto(new URL("/onboarding/organization/join", page.url()).toString());
 });
 
 Then("I am told that a valid invitation is required and shown a link to choose another organization path", async ({ page }) => {
@@ -175,7 +175,7 @@ Then("I see {string} and {string}", async ({ page }, arg1: string, arg2: string)
 Given("I am signed in and open connected accounts", async ({ page, authScenario }) => {
   await authScenario.useMatchingVerifiedEmail();
   await authScenario.signUpWithProvider("development-github");
-  await page.goto("/settings/connected-accounts");
+  await page.goto(new URL("/settings/connected-accounts", page.url()).toString());
 });
 
 Then("I see each configured provider marked connected or not connected, with a link action for unconnected providers", async ({ page }) => {
