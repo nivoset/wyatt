@@ -30,6 +30,49 @@ export class DashboardAcceptanceScenario {
   private configuredDefaultWidgetIds: readonly string[] = [];
   private peerPrincipal?: Principal;
 
+  async signInAsInitialAdministrator(page: Page, authScenario: AuthScenario, name = "Harbor Works"): Promise<void> {
+    await authScenario.useMatchingVerifiedEmail();
+    await authScenario.signUpWithProvider("development-github");
+    const response = await page.request.get("/api/auth/get-session");
+    if (!response.ok()) throw new Error(`Could not read verified administrator account (${response.status()})`);
+    const session = await response.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
+    const user = session.user;
+    if (!user?.id || !user.email || user.emailVerified !== true) {
+      throw new Error("Workspace setup requires a verified provider account");
+    }
+
+    const ownerUrl = process.env.DATABASE_OWNER_URL;
+    const appUrl = process.env.DATABASE_APP_URL;
+    const baseDomain = process.env.WYATT_ORGANIZATION_BASE_DOMAIN ?? "localtest.me";
+    if (!ownerUrl || !appUrl) throw new Error("DATABASE_OWNER_URL and DATABASE_APP_URL are required for dashboard acceptance setup");
+    await migrateModule(ownerUrl, "organization", organizationMigrations);
+    await migrateModule(ownerUrl, "access", accessMigrations);
+    this.ownerDatabase = createDatabase(ownerUrl);
+    this.appDatabase = createDatabase(appUrl);
+    this.wyatt = createWyattApplication({ database: this.appDatabase, organizationBaseDomain: baseDomain });
+
+    const administrator: Principal = {
+      id: user.id as Principal["id"],
+      kind: "user",
+      verifiedContactEmail: user.email,
+      permissions: ["organization.create"],
+    };
+    const created = await this.wyatt.bootstrap.organization.createWorkspace(administrator, {
+      name,
+      primaryOperatingJurisdiction: "Ontario, Canada",
+    });
+    if (!created.ok) throw new Error(`Could not provision administrator workspace (${created.error.code})`);
+    this.organizationIds.push(created.value.id);
+    this.owner = { organizationId: created.value.id, principal: administrator, now: new Date() };
+    this.actor = this.owner;
+    const url = new URL("/", page.url());
+    url.hostname = created.value.host;
+    this.dashboardURL = url.toString();
+    this.workspaceURLs.set(name, this.dashboardURL);
+    this.workspaceOwners.set(name, this.owner);
+    await page.goto(this.dashboardURL);
+  }
+
   async signIn(
     page: Page,
     authScenario: AuthScenario,

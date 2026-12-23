@@ -6,7 +6,7 @@ const PORT = Number(process.env.PORT ?? 3100);
 const baseURL = process.env.BASE_URL ?? process.env.WYATT_WEB_URL ?? `http://localhost:${PORT}`;
 const checkpointFeature = process.env.WYATT_BDD_CHECKPOINT_FEATURE;
 const checkpointProject = process.env.WYATT_BDD_CHECKPOINT_PROJECT;
-const appFeatures = checkpointFeature ?? "e2e/features/*.feature";
+const appFeatures = checkpointFeature ?? "e2e/features/{*.feature,pages/*.feature}";
 const authFeatures = checkpointFeature ?? [appFeatures, "e2e/features/dashboards/*.feature"];
 const serviceFeatures = checkpointFeature ?? "e2e/features/*/**/*.feature";
 const checkpointFeaturesFor = (project: string, normalFeatures: string | string[]) =>
@@ -24,7 +24,11 @@ const requestedProjects = process.argv.flatMap((argument, index) => {
 });
 const unified = process.env.WYATT_UNIFIED_E2E === "true";
 const authURL = process.env.WYATT_E2E_AUTH_URL;
-const localAuthDomain = unified && !!authURL && new URL(authURL).hostname === "auth.localtest.me";
+const localAuthDomain = unified && !!authURL && !!process.env.WYATT_ORGANIZATION_BASE_DOMAIN
+  && new URL(authURL).hostname === `auth.${process.env.WYATT_ORGANIZATION_BASE_DOMAIN}`;
+const localHostResolverRules = process.env.WYATT_ORGANIZATION_BASE_DOMAIN
+  ? `MAP *.${process.env.WYATT_ORGANIZATION_BASE_DOMAIN} 127.0.0.1, MAP ${process.env.WYATT_ORGANIZATION_BASE_DOMAIN} 127.0.0.1`
+  : undefined;
 const needsAuthServer = unified && !!authURL && process.env.WYATT_E2E_START_AUTH_SERVER !== "false"
   && (requestedProjects.length === 0 || requestedProjects.includes("auth-integration"));
 const needsUiServer = requestedProjects.length === 0 || requestedProjects.includes("ui");
@@ -43,7 +47,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: CI || unified ? "retain-on-failure" : "on-first-retry",
-    video: CI || unified ? "on" : "off",
+    video: process.env.WYATT_E2E_VIDEO ?? (CI || unified ? "on" : "off"),
     screenshot: "only-on-failure",
   },
   projects: [
@@ -58,11 +62,14 @@ export default defineConfig({
       }),
       use: {
         ...devices["Desktop Chrome"],
-        ...(localAuthDomain ? {
-          launchOptions: { args: [
-            "--no-proxy-server",
-            "--host-resolver-rules=MAP *.localtest.me 127.0.0.1, MAP localtest.me 127.0.0.1",
-          ] },
+        ...((localAuthDomain || process.env.WYATT_E2E_CHROMIUM_EXECUTABLE) ? {
+          launchOptions: {
+            ...(process.env.WYATT_E2E_CHROMIUM_EXECUTABLE ? { executablePath: process.env.WYATT_E2E_CHROMIUM_EXECUTABLE } : {}),
+            ...(localAuthDomain ? { args: [
+              "--no-proxy-server",
+              ...(localHostResolverRules ? [`--host-resolver-rules=${localHostResolverRules}`] : []),
+            ] } : {}),
+          },
         } : {}),
       },
     },
@@ -81,7 +88,7 @@ export default defineConfig({
         ...(localAuthDomain ? {
           launchOptions: { args: [
             "--no-proxy-server",
-            "--host-resolver-rules=MAP *.localtest.me 127.0.0.1, MAP localtest.me 127.0.0.1",
+            ...(localHostResolverRules ? [`--host-resolver-rules=${localHostResolverRules}`] : []),
           ] },
         } : {}),
       },
@@ -95,7 +102,7 @@ export default defineConfig({
         // Nested page drafts also need the UI placeholders for pending-step selection.
         steps: ["e2e/support/**/*.ts", "e2e/steps/service/**/*.ts", "e2e/steps/ui/pages.needs-implementation.steps.ts"],
         missingSteps: checkpointFeature ? "fail-on-gen" : "skip-scenario",
-        tags: "not @superseded and not @auth-integration",
+        tags: "not @ui and not @superseded and not @auth-integration",
       }),
       // Service fixtures share the database work queue and run their own worker.
       workers: 1,

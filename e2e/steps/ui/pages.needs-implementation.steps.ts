@@ -1,90 +1,94 @@
 import { expect } from '@playwright/test';
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 import { Given, When, Then } from '../../support/fixtures';
 
 // page-content.feature
 
-When("I open a valid, unused candidate offer link", async ({}) => {
-  // Step: When I open a valid, unused candidate offer link
-  // From: e2e/features/pages/page-content.feature:7:5
-  throw new Error("Needs implementation");
+When("I open a valid, unused candidate offer link", async ({ page, recruitingScenario }) => {
+  await recruitingScenario.prepareApprovedOffer();
+  await recruitingScenario.sendApprovedOffer();
+  const link = recruitingScenario.candidateOfferLink;
+  if (!link) throw new Error("The recruiting scenario did not deliver a candidate offer link");
+  const destination = new URL(link);
+  const baseDomain = process.env.WYATT_ORGANIZATION_BASE_DOMAIN ?? "test.localhost";
+  if (!destination.hostname.endsWith(`.${baseDomain}`)) {
+    throw new Error("The recruiting fixture returned an unexpected candidate-offer host");
+  }
+  const workspaceSlug = destination.hostname.split(".")[0];
+  destination.protocol = new URL(process.env.BASE_URL ?? "http://localhost").protocol;
+  destination.hostname = `${workspaceSlug}.${baseDomain}`;
+  destination.port = process.env.PORT ?? new URL(process.env.BASE_URL ?? "http://localhost").port;
+  await page.goto(destination.toString());
 });
 
-Then("I see the offer title, its document text, and the UTC response deadline", async ({}) => {
-  // Step: Then I see the offer title, its document text, and the UTC response deadline
-  // From: e2e/features/pages/page-content.feature:8:5
-  throw new Error("Needs implementation");
+Then("I see the offer title, its document text, and the UTC response deadline", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Employment offer: People Operations Manager", exact: true })).toBeVisible();
+  await expect(page.locator("pre")).toHaveText([
+    "Role: People Operations Manager",
+    "Location: Denver, Colorado",
+    "Annual salary: USD 128,000",
+    "Start date: 2026-02-02",
+    "Employment type: Full-time",
+  ].join("\n"));
+  await expect(page.getByText(/January 8, 2030 \(UTC\)/)).toBeVisible();
 });
 
-Then("I can choose Accept offer, Decline offer, or Request changes", async ({}) => {
-  // Step: And I can choose Accept offer, Decline offer, or Request changes
-  // From: e2e/features/pages/page-content.feature:9:5
-  throw new Error("Needs implementation");
+Then("I can choose Accept offer, Decline offer, or Request changes", async ({ page }) => {
+  for (const response of ["Accept offer", "Decline offer", "Request changes"]) {
+    await expect(page.getByRole("button", { name: response, exact: true })).toBeVisible();
+  }
 });
 
-When("I open the candidate offer response confirmation page", async ({}) => {
-  // Step: When I open the candidate offer response confirmation page
-  // From: e2e/features/pages/page-content.feature:13:5
-  throw new Error("Needs implementation");
+When("I open the candidate offer response confirmation page", async ({ page }) => {
+  await page.goto("/candidate-offer/responded");
 });
 
-Then("I see the heading {string}", async ({}, arg1: string) => {
-  // Step: Then I see the heading "Response recorded"
-  // From: e2e/features/pages/page-content.feature:14:5
-  throw new Error("Needs implementation");
+Then("I see the heading {string}", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
 });
 
-Then("I see that my response has been recorded and I may close the page", async ({}) => {
-  // Step: And I see that my response has been recorded and I may close the page
-  // From: e2e/features/pages/page-content.feature:15:5
-  throw new Error("Needs implementation");
+Then("I see that my response has been recorded and I may close the page", async ({ page }) => {
+  await expect(page.getByText("Your response has been recorded. You may close this page.", { exact: true })).toBeVisible();
 });
 
-When("I open the candidate offer unavailable page", async ({}) => {
-  // Step: When I open the candidate offer unavailable page
-  // From: e2e/features/pages/page-content.feature:19:5
-  throw new Error("Needs implementation");
+When("I open the candidate offer unavailable page", async ({ page }) => {
+  await page.goto("/candidate-offer/unavailable");
 });
 
-Then("I am told the link is invalid, expired, or already used and to contact the recruiter", async ({}) => {
-  // Step: And I am told the link is invalid, expired, or already used and to contact the recruiter
-  // From: e2e/features/pages/page-content.feature:21:5
-  throw new Error("Needs implementation");
+Then("I am told the link is invalid, expired, or already used and to contact the recruiter", async ({ page }) => {
+  await expect(page.getByText("This offer link is invalid, expired, or already used. Contact the recruiter for help.", { exact: true })).toBeVisible();
 });
 
-When("I open the login page without an invitation email verification prompt", async ({}) => {
-  // Step: When I open the login page without an invitation email verification prompt
-  // From: e2e/features/pages/page-content.feature:25:5
-  throw new Error("Needs implementation");
+When("I open the login page without an invitation email verification prompt", async ({ page }) => {
+  await page.goto("/login");
 });
 
-Then("I see the heading {string} and a prompt to choose a provider", async ({}, arg1: string) => {
-  // Step: Then I see the heading "Create a Wyatt account" and a prompt to choose a provider
-  // From: e2e/features/pages/page-content.feature:26:5
-  throw new Error("Needs implementation");
+Then("I see the heading {string} and a prompt to choose a provider", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText("Choose a provider to create your account.", { exact: true })).toBeVisible();
 });
 
-Then("I see a sign-up button for each configured provider", async ({}) => {
-  // Step: And I see a sign-up button for each configured provider
-  // From: e2e/features/pages/page-content.feature:27:5
-  throw new Error("Needs implementation");
+Then("I see a sign-up button for each configured provider", async ({ page }) => {
+  for (const provider of ["GitHub", "Discord"]) {
+    await expect(page.getByRole("button", { name: `Sign up with ${provider}`, exact: true })).toBeVisible();
+  }
 });
 
-Given("I am signed in with a verified contact email for a workspace", async ({}) => {
-  // Step: Given I am signed in with a verified contact email for a workspace
-  // From: e2e/features/pages/page-content.feature:31:5
-  throw new Error("Needs implementation");
+Given("I am signed in with a verified contact email for a workspace", async ({ page, authScenario, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
 });
 
-Given("my contractor membership has not yet been prepared", async ({}) => {
-  // Step: And my contractor membership has not yet been prepared
-  // From: e2e/features/pages/page-content.feature:32:5
-  throw new Error("Needs implementation");
+Given("my contractor membership has not yet been prepared", async ({ dashboardAcceptanceScenario }) => {
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The verified workspace account has not been provisioned");
+  const membership = await wyatt.modules.access.getContractorMembership(actor, {});
+  expect(membership).toMatchObject({ ok: false, error: { code: "not_found" } });
 });
 
-When("I open contractor onboarding", async ({}) => {
-  // Step: When I open contractor onboarding
-  // From: e2e/features/pages/page-content.feature:33:5
-  throw new Error("Needs implementation");
+When("I open contractor onboarding", async ({ page, dashboardAcceptanceScenario }) => {
+  await page.goto(new URL("/onboarding/contractor", dashboardAcceptanceScenario.url).toString());
 });
 
 Then("I see {string}", async ({ page }, arg1: string) => {
@@ -93,118 +97,105 @@ Then("I see {string}", async ({ page }, arg1: string) => {
   // From: e2e/features/pages/page-content.feature:34:5
 });
 
-Then("I see that Wyatt is checking my invitation access", async ({}) => {
-  // Step: And I see that Wyatt is checking my invitation access
-  // From: e2e/features/pages/page-content.feature:35:5
-  throw new Error("Needs implementation");
+Then("I see that Wyatt is checking my invitation access", async ({ page }) => {
+  await expect(page.getByText("Checking your contractor invitation access…", { exact: true })).toBeVisible();
 });
 
-Given("I am signed in to Wyatt", async ({}) => {
-  // Step: Given I am signed in to Wyatt
-  // From: e2e/features/pages/page-content.feature:39:5
-  throw new Error("Needs implementation");
+Given("I am signed in to Wyatt", async ({ authScenario }) => {
+  await authScenario.useMatchingVerifiedEmail();
+  await authScenario.signUpWithProvider("development-github");
 });
 
-When("I open organization onboarding", async ({}) => {
-  // Step: When I open organization onboarding
-  // From: e2e/features/pages/page-content.feature:40:5
-  throw new Error("Needs implementation");
+When("I open organization onboarding", async ({ page }) => {
+  await page.goto("/onboarding/organization");
 });
 
-Then("I see {string} and my signed-in email", async ({}, arg1: string) => {
-  // Step: Then I see "Choose how to continue" and my signed-in email
-  // From: e2e/features/pages/page-content.feature:41:5
-  throw new Error("Needs implementation");
+Then("I see {string} and my signed-in email", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText(/^Signed in as .+@.+$/)).toBeVisible();
 });
 
-Then("I see choices to create a new organization or join an existing organization", async ({}) => {
-  // Step: And I see choices to create a new organization or join an existing organization
-  // From: e2e/features/pages/page-content.feature:42:5
-  throw new Error("Needs implementation");
+Then("I see choices to create a new organization or join an existing organization", async ({ page }) => {
+  await expect(page.getByLabel(/Create a new organization/)).toBeVisible();
+  await expect(page.getByLabel(/Join an existing organization/)).toBeVisible();
 });
 
-Given("I am signed in with a verified contact email", async ({}) => {
-  // Step: Given I am signed in with a verified contact email
-  // From: e2e/features/pages/page-content.feature:46:5
-  throw new Error("Needs implementation");
+Given("I am signed in with a verified contact email", async ({ authScenario }) => {
+  await authScenario.useMatchingVerifiedEmail();
+  await authScenario.signUpWithProvider("development-github");
 });
 
-When("I open the create organization page", async ({}) => {
-  // Step: When I open the create organization page
-  // From: e2e/features/pages/page-content.feature:47:5
-  throw new Error("Needs implementation");
+When("I open the create organization page", async ({ page }) => {
+  await page.goto("/onboarding/organization/create");
 });
 
-Then("I see required fields for workspace name and primary operating jurisdiction", async ({}) => {
-  // Step: And I see required fields for workspace name and primary operating jurisdiction
-  // From: e2e/features/pages/page-content.feature:49:5
-  throw new Error("Needs implementation");
+Then("I see required fields for workspace name and primary operating jurisdiction", async ({ page }) => {
+  await expect(page.getByLabel("Workspace name")).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Primary operating jurisdiction")).toHaveAttribute("required", "");
 });
 
-When("I open the join organization page", async ({}) => {
-  // Step: When I open the join organization page
-  // From: e2e/features/pages/page-content.feature:54:5
-  throw new Error("Needs implementation");
+When("I open the join organization page", async ({ page }) => {
+  await page.goto("/onboarding/organization/join");
 });
 
-Then("I am told that a valid invitation is required and shown a link to choose another organization path", async ({}) => {
-  // Step: And I am told that a valid invitation is required and shown a link to choose another organization path
-  // From: e2e/features/pages/page-content.feature:56:5
-  throw new Error("Needs implementation");
+Then("I am told that a valid invitation is required and shown a link to choose another organization path", async ({ page }) => {
+  await expect(page.getByText(/A valid invitation is required to join an organization/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Choose another organization path", exact: true })).toHaveAttribute("href", "/onboarding/organization");
 });
 
-When("I open the root page on a public host", async ({}) => {
-  // Step: When I open the root page on a public host
-  // From: e2e/features/pages/page-content.feature:60:5
-  throw new Error("Needs implementation");
+When("I open the root page on a public host", async ({ page }) => {
+  await page.goto("/");
 });
 
-Then("I see {string}, {string}, {string} and {string}", async ({}, arg1: string, arg2: string, arg3: string, arg4: string) => {
-  // Step: And I see "Create a workspace", "Try the demo", "Sign in" and "Explore product areas"
-  // From: e2e/features/pages/page-content.feature:62:5
-  throw new Error("Needs implementation");
+Then("I see {string}, {string}, {string} and {string}", async ({ page }, arg1: string, arg2: string, arg3: string, arg4: string) => {
+  for (const label of [arg1, arg2, arg3, arg4]) await expect(page.getByRole("link", { name: label, exact: true }).first()).toBeVisible();
 });
 
-When("I open the root page on a workspace host as its initial administrator", async ({}) => {
-  // Step: When I open the root page on a workspace host as its initial administrator
-  // From: e2e/features/pages/page-content.feature:66:5
-  throw new Error("Needs implementation");
+When("I open the root page on a workspace host as its initial administrator", async ({ page, authScenario, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario);
 });
 
-Then("I see the workspace name and primary operating jurisdiction", async ({}) => {
-  // Step: Then I see the workspace name and primary operating jurisdiction
-  // From: e2e/features/pages/page-content.feature:67:5
-  throw new Error("Needs implementation");
+Then("I see the workspace name and primary operating jurisdiction", async ({ page }) => {
+  await expect(page.getByRole("heading", { name: "Harbor Works", exact: true })).toBeVisible();
+  await expect(page.locator("#workspace-jurisdiction").locator(".."))
+    .toContainText("Ontario, Canada");
 });
 
-Then("I see that I am the initial administrator", async ({}) => {
-  // Step: And I see that I am the initial administrator
-  // From: e2e/features/pages/page-content.feature:68:5
-  throw new Error("Needs implementation");
+Then("I see that I am the initial administrator", async ({ page }) => {
+  await expect(page.getByText("You are the initial administrator.", { exact: true })).toBeVisible();
 });
 
-Then("I see {string} and {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: And I see "Open dashboard" and "Manage workspace roles"
-  // From: e2e/features/pages/page-content.feature:69:5
-  throw new Error("Needs implementation");
+Then("I see {string} and {string}", async ({ page }, arg1: string, arg2: string) => {
+  await expect(page.getByRole("link", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: arg2, exact: true })).toBeVisible();
 });
 
-Given("I am signed in and open connected accounts", async ({}) => {
-  // Step: Given I am signed in and open connected accounts
-  // From: e2e/features/pages/page-content.feature:73:5
-  throw new Error("Needs implementation");
+Given("I am signed in and open connected accounts", async ({ page, authScenario }) => {
+  await authScenario.useMatchingVerifiedEmail();
+  await authScenario.signUpWithProvider("development-github");
+  await page.goto("/settings/connected-accounts");
 });
 
-Then("I see each configured provider marked connected or not connected, with a link action for unconnected providers", async ({}) => {
-  // Step: And I see each configured provider marked connected or not connected, with a link action for unconnected providers
-  // From: e2e/features/pages/page-content.feature:75:5
-  throw new Error("Needs implementation");
+Then("I see each configured provider marked connected or not connected, with a link action for unconnected providers", async ({ page }) => {
+  const rows = page.locator("main ul li");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "GitHub connected" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Discord not connected" })).toHaveCount(1);
+  for (const row of await rows.all()) {
+    const status = await row.locator("span").innerText();
+    expect(status).toMatch(/\b(?:not connected|connected)$/);
+    if (status.endsWith("not connected")) {
+      const provider = status.replace(/ not connected$/, "");
+      await expect(row.getByRole("button", { name: `Link ${provider}`, exact: true })).toBeVisible();
+    } else {
+      await expect(row.getByRole("button", { name: /^Link / })).toHaveCount(0);
+    }
+  }
 });
 
-Then("I see a link to organization setup and a sign-out action", async ({}) => {
-  // Step: And I see a link to organization setup and a sign-out action
-  // From: e2e/features/pages/page-content.feature:76:5
-  throw new Error("Needs implementation");
+Then("I see a link to organization setup and a sign-out action", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "Continue to organization setup", exact: true })).toHaveAttribute("href", "/onboarding/organization");
+  await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible();
 });
 
 Given("I am signed in with an employee profile for a designer in Leeds", async ({ page, authScenario, dashboardAcceptanceScenario }) => {
@@ -239,88 +230,92 @@ Then("I do not see an equipment approval queue", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
 });
 
-When("I open the tracking page", async ({}) => {
-  // Step: When I open the tracking page
-  // From: e2e/features/pages/page-content.feature:89:5
-  throw new Error("Needs implementation");
+When("I open the tracking page", async ({ page }) => {
+  await page.goto("/tracking");
 });
 
-Then("I see a link back to public home, the {string} heading, and the number of specified domain areas", async ({}, arg1: string) => {
-  // Step: Then I see a link back to public home, the "Wyatt" heading, and the number of specified domain areas
-  // From: e2e/features/pages/page-content.feature:90:5
-  throw new Error("Needs implementation");
+Then("I see a link back to public home, the {string} heading, and the number of specified domain areas", async ({ page }, arg1: string) => {
+  const areas = (await readdir(path.join(process.cwd(), "e2e/features"), { withFileTypes: true }))
+    .filter((item) => item.isDirectory() && !item.name.startsWith("."));
+  await expect(page.getByRole("link", { name: "Back to public home" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText(`${areas.length} domain areas specified. Pick one to start building.`, { exact: true })).toBeVisible();
 });
 
-Then("I see one card per domain area listing its feature names", async ({}) => {
-  // Step: And I see one card per domain area listing its feature names
-  // From: e2e/features/pages/page-content.feature:91:5
-  throw new Error("Needs implementation");
+Then("I see one card per domain area listing its feature names", async ({ page }) => {
+  const areas = (await readdir(path.join(process.cwd(), "e2e/features"), { withFileTypes: true }))
+    .filter((item) => item.isDirectory() && !item.name.startsWith("."));
+  const cards = page.locator("main > ul > li");
+  await expect(cards).toHaveCount(areas.length);
+  for (const area of areas) {
+    const featureFiles = (await readdir(path.join(process.cwd(), "e2e/features", area.name))).filter((file) => file.endsWith(".feature"));
+    const acronyms = new Set(["hr", "erp"]);
+    const title = area.name.split("-").map((word, index) => acronyms.has(word) ? word.toUpperCase() : word === "and" ? "&" : index === 0 ? word[0].toUpperCase() + word.slice(1) : word).join(" ");
+    const card = cards.filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+    await expect(card).toHaveCount(1);
+    for (const feature of featureFiles) await expect(card).toContainText(feature.replace(/\.feature$/, ""));
+  }
 });
 
-Then("I see the Primary, Secondary, Ghost and Danger sample buttons", async ({}) => {
-  // Step: And I see the Primary, Secondary, Ghost and Danger sample buttons
-  // From: e2e/features/pages/page-content.feature:92:5
-  throw new Error("Needs implementation");
+Then("I see the Primary, Secondary, Ghost and Danger sample buttons", async ({ page }) => {
+  for (const name of ["Primary", "Secondary", "Ghost", "Danger"]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  }
 });
 
-When("I open the demo page without an account", async ({}) => {
-  // Step: When I open the demo page without an account
-  // From: e2e/features/pages/page-content.feature:96:5
-  throw new Error("Needs implementation");
+When("I open the demo page without an account", async ({ page }) => {
+  await page.goto("/demo");
 });
 
-Then("I see the heading {string} and the sample-data introduction", async ({}, arg1: string) => {
-  // Step: Then I see the heading "See how work moves through Wyatt." and the sample-data introduction
-  // From: e2e/features/pages/page-content.feature:97:5
-  throw new Error("Needs implementation");
+Then("I see the heading {string} and the sample-data introduction", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText(/Follow a time-off request from employee to manager.*No account needed\./)).toBeVisible();
 });
 
-Then("I see the Harbor Works walkthrough with a {string} group and time-off request status", async ({}, arg1: string) => {
-  // Step: And I see the Harbor Works walkthrough with a "View as" group and time-off request status
-  // From: e2e/features/pages/page-content.feature:98:5
-  throw new Error("Needs implementation");
+Then("I see the Harbor Works walkthrough with a {string} group and time-off request status", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("region", { name: "Harbor Works demo" })).toBeVisible();
+  await expect(page.getByRole("group", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Time-off request status", exact: true })).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Not submitted");
 });
 
-When("I open the products page", async ({}) => {
-  // Step: When I open the products page
-  // From: e2e/features/pages/page-content.feature:102:5
-  throw new Error("Needs implementation");
+When("I open the products page", async ({ page }) => {
+  await page.goto("/products");
 });
 
-Then("I see {string} and links to create a workspace and explore product areas", async ({}, arg1: string) => {
-  // Step: Then I see "Make the way you work your advantage." and links to create a workspace and explore product areas
-  // From: e2e/features/pages/page-content.feature:103:5
-  throw new Error("Needs implementation");
+Then("I see {string} and links to create a workspace and explore product areas", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create a workspace" }).first()).toHaveAttribute("href", /\/login\?next=/);
+  await expect(page.getByRole("link", { name: "Explore product areas" }).first()).toHaveAttribute("href", "#product-areas");
 });
 
-Then("I see People, Work, and Operations, organization-fit examples, the factors affecting cost, and the closing workspace call to action", async ({}) => {
-  // Step: And I see People, Work, and Operations, organization-fit examples, the factors affecting cost, and the closing workspace call to action
-  // From: e2e/features/pages/page-content.feature:104:5
-  throw new Error("Needs implementation");
+Then("I see People, Work, and Operations, organization-fit examples, the factors affecting cost, and the closing workspace call to action", async ({ page }) => {
+  for (const name of ["People", "Work", "Operations", "Small teams", "Mission-led", "Multi-team", "Public service", "Cost guide", "Set a stronger foundation."]) {
+    await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+  }
+  await expect(page.getByRole("heading", { name: "The real cost is the whole picture.", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Create a workspace/ }).last()).toBeVisible();
 });
 
-Given("I am signed in and authorized to manage workspace roles", async ({}) => {
-  // Step: Given I am signed in and authorized to manage workspace roles
-  // From: e2e/features/pages/page-content.feature:108:5
-  throw new Error("Needs implementation");
+Given("I am signed in and authorized to manage workspace roles", async ({ page, authScenario, dashboardAcceptanceScenario }) => {
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario);
 });
 
-When("I open workspace role settings", async ({}) => {
-  // Step: When I open workspace role settings
-  // From: e2e/features/pages/page-content.feature:109:5
-  throw new Error("Needs implementation");
+When("I open workspace role settings", async ({ page }) => {
+  await page.goto(new URL("/settings/workspace-roles", page.url()).toString());
 });
 
-Then("I see {string} and the explanation that roles manage dashboard access for linked accounts", async ({}, arg1: string) => {
-  // Step: Then I see "Workspace roles" and the explanation that roles manage dashboard access for linked accounts
-  // From: e2e/features/pages/page-content.feature:110:5
-  throw new Error("Needs implementation");
+Then("I see {string} and the explanation that roles manage dashboard access for linked accounts", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText("Manage dashboard access for accounts already linked to this workspace.", { exact: true })).toBeVisible();
 });
 
-Then("I see fields for a linked workforce account ID and a role under {string}", async ({}, arg1: string) => {
-  // Step: And I see fields for a linked workforce account ID and a role under "Grant a role"
-  // From: e2e/features/pages/page-content.feature:111:5
-  throw new Error("Needs implementation");
+Then("I see fields for a linked workforce account ID and a role under {string}", async ({ page }, arg1: string) => {
+  const form = page.locator("section[aria-labelledby='grant-role-heading']");
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(form.getByLabel("Linked workforce account ID")).toBeVisible();
+  await expect(form.getByLabel("Role")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Active assignments", exact: true })).toBeVisible();
 });
 
 // customizable-dashboard.feature
