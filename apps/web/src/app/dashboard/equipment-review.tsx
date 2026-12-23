@@ -26,6 +26,7 @@ export async function EquipmentReview({ context, requestId }: {
                 <Link className={styles.publicHomeLink} href={`/dashboard?${new URLSearchParams({ equipment: item.id })}#equipment-details`}>
                   {item.quantity} × {item.item}
                 </Link>
+                {item.requestingTeam && <span>Requesting team: {item.requestingTeam}</span>}
                 <span className={status}>Awaiting approval</span>
               </li>
             ))}
@@ -42,7 +43,14 @@ export async function EquipmentReview({ context, requestId }: {
               <p>{selected.value.purpose}</p>
               <p>Decision pending</p>
             </>
-          ) : <p role="alert">This equipment request is unavailable.</p>}
+          ) : (
+            <>
+              <p role="alert">This equipment request is unavailable.</p>
+              <Link className={styles.publicHomeLink} href="/dashboard#dashboard-widget-equipment-review-queue">
+                Return to equipment queue
+              </Link>
+            </>
+          )}
         </section>
       )}
     </section>

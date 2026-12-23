@@ -125,7 +125,9 @@ export async function LiveDashboard({
         )}
         {employee.ok && canViewTimeAway && includesWidget("my-time-off") && <EmployeeTimeAway context={context} />}
         {employee.ok && canReviewEvidence && includesWidget("employee-evidence-review") && <HrEvidence context={context} requestId={evidenceRequestId} />}
-        {canReadAssignedEquipment && includesWidget("equipment-review-queue") && <EquipmentReview context={context} requestId={equipmentRequestId} />}
+        {canReadAssignedEquipment && (includesWidget("equipment-review-queue") || equipmentRequestId !== undefined) && (
+          <EquipmentReview context={context} requestId={equipmentRequestId} />
+        )}
         {canDecideAssignedTimeAway && includesWidget("team-time-off-review") && <ManagerTimeAway context={context} requestId={timeAwayRequestId} />}
         {contractor.ok && includesWidget("contractor-work") && <ContractorDocumentReviews context={context} reviewId={documentReviewId} />}
         {contractor.ok && contractorOnboarding && includesWidget("contractor-work") && (
