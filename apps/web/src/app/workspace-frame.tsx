@@ -2,14 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import * as styles from "./workspace-frame.css";
 
-export function WorkspaceNavigation({ navigation, navigationLabel = "Main navigation" }: {
+export function WorkspaceNavigation({ navigation, navigationLabel = "Main navigation", homeHref = "/" }: {
   navigation: ReactNode;
   navigationLabel?: string;
+  homeHref?: string;
 }) {
   return (
     <header className={styles.navbar}>
       <div className={styles.navInner}>
-        <Link className={styles.wordmark} href="/" aria-label="Wyatt home">
+        <Link className={styles.wordmark} href={homeHref} aria-label="Wyatt home">
           <span className={styles.brandMark} aria-hidden="true">W</span>
           Wyatt ERP
         </Link>

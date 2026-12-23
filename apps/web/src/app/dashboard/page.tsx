@@ -62,6 +62,7 @@ async function TestDashboard({ host }: { host: string | null }) {
           <>
             <a className={frame.navLink} href="#dashboard-overview">Overview</a>
             <a className={frame.navLink} href="#sample-work">Sample work</a>
+            <Link className={frame.navLink} href="/demo">Time-off demo</Link>
           </>
         }
       />

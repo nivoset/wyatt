@@ -185,6 +185,37 @@ export class AuthScenario {
     await this.setEmailMode("matching");
   }
 
+  async useFreshProviderPersona(): Promise<void> {
+    this.selectedPersonaId = randomUUID();
+    await this.setDevelopmentPersonaCookie();
+  }
+
+  async restorePrimaryProviderPersona(): Promise<void> {
+    this.selectedPersonaId = this.personaId;
+    await this.setDevelopmentPersonaCookie();
+  }
+
+  async completeWorkspaceProviderSignIn(): Promise<void> {
+    const loginURL = new URL(this.page.url());
+    if (loginURL.pathname !== "/login") throw new Error("Workspace provider sign-in must start on the workspace login page");
+    await this.setDevelopmentPersonaCookie();
+    await this.setEmailMode("matching");
+    const authorizationRequest = this.page.waitForRequest((request) =>
+      new URL(request.url()).pathname === "/api/dev-oauth/authorize",
+    );
+    const dashboard = this.page.waitForURL((url) => url.host === loginURL.host && url.pathname === "/dashboard");
+    await this.page.getByRole("button", { name: "Sign up with GitHub", exact: true }).click();
+    this.providerAuthorizationURL = (await authorizationRequest).url();
+    await dashboard;
+    const sessionResponse = await this.page.request.get(new URL("/api/auth/get-session", this.page.url()).toString());
+    if (!sessionResponse.ok()) throw new Error(`Could not read the workspace provider session (${sessionResponse.status()})`);
+    const session = await sessionResponse.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
+    if (!session.user?.id || !session.user.email || session.user.emailVerified !== true) {
+      throw new Error("Workspace provider sign-in did not produce a verified account");
+    }
+    this.providerUserId = session.user.id;
+  }
+
   async useDifferentVerifiedEmail(): Promise<void> {
     await this.setEmailMode("different");
   }
@@ -379,6 +410,12 @@ export class AuthScenario {
   }
 
   async signOut(): Promise<void> {
+    if (await this.page.getByRole("button", { name: "Sign out", exact: true }).count() === 0) {
+      const connectedAccounts = this.page.getByRole("link", { name: "Connected accounts", exact: true });
+      if (await connectedAccounts.count() > 0) await connectedAccounts.click();
+      else await this.page.goto(new URL("/settings/connected-accounts", this.page.url()).toString());
+      await this.page.getByRole("button", { name: "Sign out", exact: true }).waitFor({ state: "visible" });
+    }
     const signOutResponse = this.page.waitForResponse((response) =>
       new URL(response.url()).pathname === "/api/auth/sign-out" && response.request().method() === "POST",
     );

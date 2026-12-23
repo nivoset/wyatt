@@ -28,6 +28,7 @@ export class ContractorInvitationScenario {
   private context?: ExecutionContext;
   private organizationCreated = false;
   private configuredExpiryDays?: number;
+  private preparedInvitationLink?: string;
   private invitationResult?: Result<ContractorInvitation>;
   private invitationAttempts: Result<ContractorInvitation>[] = [];
   private previousInvitationEmail?: InvitationEmail;
@@ -126,6 +127,20 @@ export class ContractorInvitationScenario {
     return this.context
       ? this.hasOrganizationMembership(this.context.organizationId, principalId)
       : false;
+  }
+
+  async waitForInvitedMembership(principalId: string): Promise<void> {
+    await this.startMembershipWorker();
+    const deadline = Date.now() + 8_000;
+    try {
+      while (Date.now() < deadline) {
+        if (await this.isMemberOfInvitedOrganization(principalId)) return;
+        await new Promise<void>((resolve) => setTimeout(resolve, 100));
+      }
+    } finally {
+      await this.stopMembershipWorker();
+    }
+    throw new Error("The invitation membership worker did not grant the verified contractor account access");
   }
 
   async isMemberOfUnrelatedOrganization(principalId: string): Promise<boolean> {
@@ -229,6 +244,23 @@ export class ContractorInvitationScenario {
   async issueExistingInvitation(contractorName: string, email: string): Promise<void> {
     await this.issueInvitation(contractorName, email);
     if (!this.invitationResult?.ok) throw new Error('Given step must create the original pending contractor invitation');
+  }
+
+  async prepareValidInvitation(email: string): Promise<string> {
+    await this.createPreApprovedOrganization();
+    this.setCurrentTime(new Date());
+    await this.recordBusinessIdentity();
+    await this.configureExpiry(30);
+    await this.issueExistingInvitation("Sam Rivera", email);
+    const link = await this.getInvitationLink();
+    if (!link) throw new Error("The contractor invitation worker did not deliver a usable link");
+    this.preparedInvitationLink = link;
+    return link;
+  }
+
+  getPreparedInvitationLink(): string {
+    if (!this.preparedInvitationLink) throw new Error("The contractor invitation has not been prepared");
+    return this.preparedInvitationLink;
   }
 
   async findInvitationEmail(): Promise<{ readonly body: string } | undefined> {

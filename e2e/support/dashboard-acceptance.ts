@@ -396,6 +396,15 @@ export class DashboardAcceptanceScenario {
     await page.goto(url);
   }
 
+  async hasActiveRoleAssignments(name: string): Promise<boolean> {
+    const owner = this.workspaceOwners.get(name);
+    const wyatt = this.wyatt;
+    if (!owner || !wyatt) throw new Error(`Workspace ${name} has not been provisioned`);
+    const result = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+    if (!result.ok) throw new Error(`Could not read fixture role assignments in ${name} (${result.error.code})`);
+    return result.value.length > 0;
+  }
+
   peer(): Principal {
     if (!this.peerPrincipal) throw new Error("Provision the linked employee first");
     return this.peerPrincipal;

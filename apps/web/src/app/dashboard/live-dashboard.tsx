@@ -14,6 +14,7 @@ import { EquipmentReview } from "./equipment-review";
 import { ManagerTimeAway } from "./manager-time-away";
 import { ContractorDocumentReviews } from "./contractor-document-reviews";
 import { DashboardWidgetControls, type DashboardWidgetChoice } from "./dashboard-widget-controls";
+import { SwitchAccountButton } from "./switch-account-button";
 
 export async function LiveDashboard({
   organizationId,
@@ -56,6 +57,7 @@ export async function LiveDashboard({
       <main className={styles.main}>
         <h1>Workspace access unavailable</h1>
         <p>Wyatt could not verify your access to this dashboard.</p>
+        <SwitchAccountButton />
       </main>
     );
   }
@@ -93,7 +95,7 @@ export async function LiveDashboard({
 
   return (
     <div className={frame.shell}>
-      <WorkspaceNavigation navigationLabel="Dashboard navigation" navigation={
+      <WorkspaceNavigation homeHref="/dashboard" navigationLabel="Dashboard navigation" navigation={
         <>
           <a className={frame.navLink} href="#dashboard-overview">Overview</a>
           {contractor.ok && <Link className={frame.navLink} href="/onboarding/contractor">Onboarding</Link>}

@@ -875,202 +875,194 @@ Then("the reassigned request is absent from the queue and its count", async ({ p
 
 // workspace-navigation.feature
 
-Given("my verified employee account has dashboard access in {string} without administrator access", async ({}, arg1: string) => {
-  // Step: Given my verified employee account has dashboard access in "Harbor Works" without administrator access
-  // From: e2e/features/pages/workspace-navigation.feature:8:5
-  throw new Error("Needs implementation");
+Given("my verified employee account has dashboard access in {string} without administrator access", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
 });
 
-Given("I have no active session or pending invitation", async ({}) => {
-  // Step: And I have no active session or pending invitation
-  // From: e2e/features/pages/workspace-navigation.feature:9:5
-  throw new Error("Needs implementation");
+Given("I have no active session or pending invitation", async ({ page, authScenario }) => {
+  await authScenario.signOut();
+  await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toHaveCount(0);
 });
 
-When("I visit the {string} dashboard and follow its sign-in link", async ({}, arg1: string) => {
-  // Step: When I visit the "Harbor Works" dashboard and follow its sign-in link
-  // From: e2e/features/pages/workspace-navigation.feature:10:5
-  throw new Error("Needs implementation");
+When("I visit the {string} dashboard and follow its sign-in link", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await page.goto(dashboardAcceptanceScenario.url);
+  await page.getByRole("link", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
 });
 
-When("I finish signing in with my employee account", async ({}) => {
-  // Step: And I finish signing in with my employee account
-  // From: e2e/features/pages/workspace-navigation.feature:11:5
-  throw new Error("Needs implementation");
+When("I finish signing in with my employee account", async ({ authScenario }) => {
+  await authScenario.completeWorkspaceProviderSignIn();
 });
 
-Given("I am reviewing an assigned equipment request in {string} as a non-administrator", async ({}, arg1: string) => {
-  // Step: Given I am reviewing an assigned equipment request in "Harbor Works" as a non-administrator
-  // From: e2e/features/pages/workspace-navigation.feature:17:5
-  throw new Error("Needs implementation");
+Given("I am reviewing an assigned equipment request in {string} as a non-administrator", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "equipment-reviewer");
+  await dashboardAcceptanceScenario.seedAssignedEquipmentRequest(arg1, "laptop", dashboardAcceptanceScenario.actor!.principal.id);
+  await page.reload();
+  await page.getByRole("link", { name: "1 × laptop", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Equipment request details", exact: true })).toBeVisible();
 });
 
-When("I follow {string} from the request details", async ({}, arg1: string) => {
-  // Step: When I follow "Wyatt home" from the request details
-  // From: e2e/features/pages/workspace-navigation.feature:18:5
-  throw new Error("Needs implementation");
+When("I follow {string} from the request details", async ({ page }, arg1: string) => {
+  await page.getByRole("link", { name: arg1, exact: true }).click();
 });
 
-Then("I return to my {string} dashboard with the equipment queue in view", async ({}, arg1: string) => {
-  // Step: Then I return to my "Harbor Works" dashboard with the equipment queue in view
-  // From: e2e/features/pages/workspace-navigation.feature:19:5
-  throw new Error("Needs implementation");
+Then("I return to my {string} dashboard with the equipment queue in view", async ({ page }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toBeVisible();
 });
 
-Then("the request is still awaiting my review", async ({}) => {
-  // Step: And the request is still awaiting my review
-  // From: e2e/features/pages/workspace-navigation.feature:20:5
-  throw new Error("Needs implementation");
+Then("the request is still awaiting my review", async ({ page }) => {
+  await expect(page.getByRole("link", { name: "1 × laptop", exact: true })).toBeVisible();
+  await expect(page.getByText("Awaiting approval", { exact: true })).toBeVisible();
 });
 
-Then("I have no access to workspace role management", async ({}) => {
-  // Step: And I have no access to workspace role management
-  // From: e2e/features/pages/workspace-navigation.feature:21:5
-  throw new Error("Needs implementation");
+Then("I have no access to workspace role management", async ({ page, dashboardAcceptanceScenario }) => {
+  await page.goto(new URL("/settings/workspace-roles", dashboardAcceptanceScenario.url).toString());
+  await expect(page.getByRole("heading", { name: "Workspace roles unavailable", exact: true })).toBeVisible();
 });
 
-Given("I am the initial administrator viewing the {string} overview", async ({}, arg1: string) => {
-  // Step: Given I am the initial administrator viewing the "Harbor Works" overview
-  // From: e2e/features/pages/workspace-navigation.feature:25:5
-  throw new Error("Needs implementation");
+Given("I am the initial administrator viewing the {string} overview", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario, arg1);
 });
 
-When("I follow {string} from the overview", async ({}, arg1: string) => {
-  // Step: When I follow "Manage workspace roles" from the overview
-  // From: e2e/features/pages/workspace-navigation.feature:26:5
-  throw new Error("Needs implementation");
+When("I follow {string} from the overview", async ({ page }, arg1: string) => {
+  await page.getByRole("link", { name: arg1, exact: true }).click();
 });
 
-Then("I see active role assignments for {string}", async ({}, arg1: string) => {
-  // Step: Then I see active role assignments for "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:27:5
-  throw new Error("Needs implementation");
+Then("I see active role assignments for {string}", async ({ page }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page.getByRole("heading", { name: "Workspace roles", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Active assignments", exact: true })).toBeVisible();
 });
 
-When("I follow {string} from workspace roles", async ({}, arg1: string) => {
-  // Step: When I follow "Dashboard" from workspace roles
-  // From: e2e/features/pages/workspace-navigation.feature:28:5
-  throw new Error("Needs implementation");
+When("I follow {string} from workspace roles", async ({ page }, arg1: string) => {
+  await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: arg1, exact: true }).click();
 });
 
-When("I follow {string} from my administrator dashboard", async ({}, arg1: string) => {
-  // Step: And I follow "Wyatt home" from my administrator dashboard
-  // From: e2e/features/pages/workspace-navigation.feature:29:5
-  throw new Error("Needs implementation");
+When("I follow {string} from my administrator dashboard", async ({ page }, arg1: string) => {
+  await page.getByRole("link", { name: arg1, exact: true }).click();
 });
 
-Then("I see the {string} overview with its jurisdiction and dashboard link", async ({}, arg1: string) => {
-  // Step: Then I see the "Harbor Works" overview with its jurisdiction and dashboard link
-  // From: e2e/features/pages/workspace-navigation.feature:30:5
-  throw new Error("Needs implementation");
+Then("I see the {string} overview with its jurisdiction and dashboard link", async ({ page }, arg1: string) => {
+  await expect(page.getByRole("heading", { name: arg1, exact: true })).toBeVisible();
+  await expect(page.getByText("Ontario, Canada", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open dashboard", exact: true })).toBeVisible();
 });
 
-Given("my current account has no access to {string}", async ({}, arg1: string) => {
-  // Step: Given my current account has no access to "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:34:5
-  throw new Error("Needs implementation");
+Given("my current account has no access to {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
+  await authScenario.signOut();
+  await page.goto(new URL("/", process.env.BETTER_AUTH_URL ?? "http://localhost:3000").toString());
+  await authScenario.useFreshProviderPersona();
+  await authScenario.signUpWithProvider("development-github");
 });
 
-When("I follow a saved {string} dashboard link", async ({}, arg1: string) => {
-  // Step: When I follow a saved "Harbor Works" dashboard link
-  // From: e2e/features/pages/workspace-navigation.feature:35:5
-  throw new Error("Needs implementation");
+When("I follow a saved {string} dashboard link", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await page.goto(dashboardAcceptanceScenario.url);
+  await expect(page.getByRole("heading", { name: "Workspace access unavailable", exact: true })).toBeVisible();
 });
 
-Then("I see that access is unavailable without any workspace records or counts", async ({}) => {
-  // Step: Then I see that access is unavailable without any workspace records or counts
-  // From: e2e/features/pages/workspace-navigation.feature:36:5
-  throw new Error("Needs implementation");
+Then("I see that access is unavailable without any workspace records or counts", async ({ page }) => {
+  await expect(page.getByText("Wyatt could not verify your access to this dashboard.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Harbor Works", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "My work profile", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Equipment approval queue", exact: true })).toHaveCount(0);
 });
 
-Then("I can switch accounts from the access message", async ({}) => {
-  // Step: And I can switch accounts from the access message
-  // From: e2e/features/pages/workspace-navigation.feature:37:5
-  throw new Error("Needs implementation");
+Then("I can switch accounts from the access message", async ({ page }) => {
+  await expect(page.getByRole("button", { name: "Switch account", exact: true })).toBeVisible();
 });
 
-When("I sign in with a verified employee account linked to {string}", async ({}, arg1: string) => {
-  // Step: When I sign in with a verified employee account linked to "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:38:5
-  throw new Error("Needs implementation");
+When("I sign in with a verified employee account linked to {string}", async ({ page, authScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await page.getByRole("button", { name: "Switch account", exact: true }).click();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
+  await authScenario.restorePrimaryProviderPersona();
+  await authScenario.completeWorkspaceProviderSignIn();
 });
 
-Then("I reach that employee's {string} dashboard", async ({}, arg1: string) => {
-  // Step: Then I reach that employee's "Harbor Works" dashboard
-  // From: e2e/features/pages/workspace-navigation.feature:39:5
-  throw new Error("Needs implementation");
+Then("I reach that employee's {string} dashboard", async ({ page }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My work profile", exact: true })).toBeVisible();
 });
 
-Given("I have a valid unused contractor invitation for {string}", async ({}, arg1: string) => {
-  // Step: Given I have a valid unused contractor invitation for "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:43:5
-  throw new Error("Needs implementation");
+Given("I have a valid unused contractor invitation for {string}", async ({ authScenario, contractorInvitationScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await contractorInvitationScenario.prepareValidInvitation(authScenario.getMatchingVerifiedProviderEmail());
 });
 
-When("I follow the invitation and sign in with its matching verified email", async ({}) => {
-  // Step: When I follow the invitation and sign in with its matching verified email
-  // From: e2e/features/pages/workspace-navigation.feature:44:5
-  throw new Error("Needs implementation");
+When("I follow the invitation and sign in with its matching verified email", async ({ page, authScenario, contractorInvitationScenario }) => {
+  await page.goto(contractorInvitationScenario.getPreparedInvitationLink());
+  await authScenario.authenticateWithProviderFromCurrentWorkspace();
+  await contractorInvitationScenario.waitForInvitedMembership(authScenario.getProviderUserId());
+  await page.reload();
 });
 
-Then("I reach the invited contractor onboarding in {string}", async ({}, arg1: string) => {
-  // Step: Then I reach the invited contractor onboarding in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:45:5
-  throw new Error("Needs implementation");
+Then("I reach the invited contractor onboarding in {string}", async ({ page }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page.getByRole("heading", { name: "Contractor onboarding", exact: true })).toBeVisible();
 });
 
-When("I follow {string} from contractor onboarding", async ({}, arg1: string) => {
-  // Step: When I follow "Open my dashboard" from contractor onboarding
-  // From: e2e/features/pages/workspace-navigation.feature:46:5
-  throw new Error("Needs implementation");
+When("I follow {string} from contractor onboarding", async ({ page }, arg1: string) => {
+  await page.getByRole("link", { name: arg1, exact: true }).click();
 });
 
-Then("I see my engagement in {string} without administrator actions", async ({}, arg1: string) => {
-  // Step: Then I see my engagement in "Harbor Works" without administrator actions
-  // From: e2e/features/pages/workspace-navigation.feature:47:5
-  throw new Error("Needs implementation");
+Then("I see my engagement in {string} without administrator actions", async ({ page }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contractor onboarding", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Workspace roles", exact: true })).toHaveCount(0);
 });
 
-Then("I can return to that engagement through {string}", async ({}, arg1: string) => {
-  // Step: And I can return to that engagement through "Onboarding"
-  // From: e2e/features/pages/workspace-navigation.feature:48:5
-  throw new Error("Needs implementation");
+Then("I can return to that engagement through {string}", async ({ page }, arg1: string) => {
+  await page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: arg1, exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Contractor onboarding", exact: true })).toBeVisible();
 });
 
-Given("I am using the line manager test account on the sample dashboard", async ({}) => {
-  // Step: Given I am using the line manager test account on the sample dashboard
-  // From: e2e/features/pages/workspace-navigation.feature:52:5
-  throw new Error("Needs implementation");
+Given("I am using the line manager test account on the sample dashboard", async ({ page }) => {
+  const origin = new URL(process.env.BASE_URL ?? "http://localhost:3100");
+  origin.hostname = "localhost";
+  await page.goto(new URL("/login", origin).toString());
+  await page.getByRole("button", { name: "Line manager", exact: true }).click();
+  await expect(page.getByText("Role: Line manager", { exact: true })).toBeVisible();
 });
 
-When("I follow {string} using the keyboard", async ({}, arg1: string) => {
-  // Step: When I follow "Sample work" using the keyboard
-  // From: e2e/features/pages/workspace-navigation.feature:53:5
-  throw new Error("Needs implementation");
+When("I follow {string} using the keyboard", async ({ page }, arg1: string) => {
+  const link = page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: arg1, exact: true });
+  await link.focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#sample-work$/);
 });
 
-Then("I can tell that the listed requests are examples", async ({}) => {
-  // Step: Then I can tell that the listed requests are examples
-  // From: e2e/features/pages/workspace-navigation.feature:54:5
-  throw new Error("Needs implementation");
+Then("I can tell that the listed requests are examples", async ({ page }) => {
+  await expect(page.getByText("Sample data", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sample work", exact: true })).toBeVisible();
 });
 
-Then("the preview offers no action that changes a live request", async ({}) => {
-  // Step: And the preview offers no action that changes a live request
-  // From: e2e/features/pages/workspace-navigation.feature:55:5
-  throw new Error("Needs implementation");
+Then("the preview offers no action that changes a live request", async ({ page }) => {
+  const sampleWork = page.locator("#sample-work");
+  await expect(sampleWork.getByRole("button")).toHaveCount(0);
+  await expect(sampleWork.getByRole("link")).toHaveCount(0);
 });
 
-When("I follow the time-off demo link from the preview", async ({}) => {
-  // Step: When I follow the time-off demo link from the preview
-  // From: e2e/features/pages/workspace-navigation.feature:56:5
-  throw new Error("Needs implementation");
+When("I follow the time-off demo link from the preview", async ({ page }) => {
+  await page.getByRole("link", { name: "Time-off demo", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Harbor Works demo" })).toBeVisible();
 });
 
-Then("I can submit a sample request and switch to the manager view", async ({}) => {
-  // Step: Then I can submit a sample request and switch to the manager view
-  // From: e2e/features/pages/workspace-navigation.feature:57:5
-  throw new Error("Needs implementation");
+Then("I can submit a sample request and switch to the manager view", async ({ page }) => {
+  await page.getByRole("button", { name: "Submit sample request", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Awaiting review");
+  await page.getByRole("button", { name: "Switch to manager view", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Team time-off requests", exact: true })).toBeVisible();
 });
 
 Given("I am signed in as an employee with dashboard access but no role management permission in {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
@@ -1080,13 +1072,13 @@ Given("I am signed in as an employee with dashboard access but no role managemen
 });
 
 Given("{string} has active role assignments", async ({ dashboardAcceptanceScenario }, arg1: string) => {
-  expect(arg1).toBe("Harbor Works");
-  expect(dashboardAcceptanceScenario.actor?.principal.permissions).toContain("timekeeping.time_away.read.own");
+  expect(await dashboardAcceptanceScenario.hasActiveRoleAssignments(arg1)).toBe(true);
 });
 
 When("I open {string} directly in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
-  if (arg2 !== "Harbor Works") throw new Error(`Unsupported roles workspace: ${arg2}`);
-  await page.goto(new URL(arg1, dashboardAcceptanceScenario.url).toString());
+  if (arg2 !== "Harbor Works" && arg2 !== "Pine Studio") throw new Error(`Unsupported roles workspace: ${arg2}`);
+  await dashboardAcceptanceScenario.openWorkspace(page, arg2);
+  await page.goto(new URL(arg1, page.url()).toString());
 });
 
 Then("I see that workspace roles are unavailable to me", async ({ page }) => {
@@ -1124,46 +1116,88 @@ Then("I see my work profile without workspace administration actions", async ({ 
   await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Workspace roles", exact: true })).toHaveCount(0);
 });
 
-Given("the linked employee {string} has no equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: And the linked employee "Sam Rivera" has no equipment reviewer role in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:72:7
-  throw new Error("Needs implementation");
+Given("the linked employee {string} has no equipment reviewer role in {string}", async ({ dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  expect(arg2).toBe("Harbor Works");
+  const owner = dashboardAcceptanceScenario.owner;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+  expect(assignments).toMatchObject({ ok: true });
+  if (assignments.ok) expect(assignments.value).not.toContainEqual(expect.objectContaining({
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  }));
 });
 
-When("I submit a request to grant {string} the equipment reviewer role directly", async ({}, arg1: string) => {
-  // Step: When I submit a request to grant "Sam Rivera" the equipment reviewer role directly
-  // From: e2e/features/pages/workspace-navigation.feature:73:7
-  throw new Error("Needs implementation");
+When("I submit a request to grant {string} the equipment reviewer role directly", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const result = await wyatt.modules.access.grantWorkspaceRole(actor, {
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  });
+  expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
 });
 
-Then("the role change is denied without disclosing any assignments", async ({}) => {
-  // Step: Then the role change is denied without disclosing any assignments
-  // From: e2e/features/pages/workspace-navigation.feature:74:7
-  throw new Error("Needs implementation");
+Then("the role change is denied without disclosing any assignments", async ({ page, dashboardAcceptanceScenario }) => {
+  if (!dashboardAcceptanceScenario.owner || !dashboardAcceptanceScenario.wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const assignments = await dashboardAcceptanceScenario.wyatt.modules.access.listWorkspaceRoleAssignments(dashboardAcceptanceScenario.actor!, {});
+  expect(assignments).toMatchObject({ ok: false, error: { code: "forbidden" } });
+  await expect(page.getByRole("heading", { name: "Workspace roles unavailable", exact: true })).toHaveCount(0);
 });
 
-Then("an authorized administrator still sees no equipment reviewer grant for {string}", async ({}, arg1: string) => {
-  // Step: And an authorized administrator still sees no equipment reviewer grant for "Sam Rivera"
-  // From: e2e/features/pages/workspace-navigation.feature:75:7
-  throw new Error("Needs implementation");
+Then("an authorized administrator still sees no equipment reviewer grant for {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  const owner = dashboardAcceptanceScenario.owner;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+  expect(assignments).toMatchObject({ ok: true });
+  if (assignments.ok) expect(assignments.value).not.toContainEqual(expect.objectContaining({
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  }));
 });
 
-Given("the linked employee {string} holds the equipment reviewer role in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: And the linked employee "Sam Rivera" holds the equipment reviewer role in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:80:7
-  throw new Error("Needs implementation");
+Given("the linked employee {string} holds the equipment reviewer role in {string}", async ({ dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  expect(arg2).toBe("Harbor Works");
+  const owner = dashboardAcceptanceScenario.owner;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const grant = await wyatt.modules.access.grantWorkspaceRole(owner, {
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  });
+  expect(grant).toMatchObject({ ok: true, value: true });
 });
 
-When("I submit a request to revoke the equipment reviewer role from {string} directly", async ({}, arg1: string) => {
-  // Step: When I submit a request to revoke the equipment reviewer role from "Sam Rivera" directly
-  // From: e2e/features/pages/workspace-navigation.feature:81:7
-  throw new Error("Needs implementation");
+When("I submit a request to revoke the equipment reviewer role from {string} directly", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  const actor = dashboardAcceptanceScenario.actor;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!actor || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const result = await wyatt.modules.access.revokeWorkspaceRole(actor, {
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  });
+  expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
 });
 
-Then("an authorized administrator still sees the active equipment reviewer grant for {string}", async ({}, arg1: string) => {
-  // Step: And an authorized administrator still sees the active equipment reviewer grant for "Sam Rivera"
-  // From: e2e/features/pages/workspace-navigation.feature:83:7
-  throw new Error("Needs implementation");
+Then("an authorized administrator still sees the active equipment reviewer grant for {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Sam Rivera");
+  const owner = dashboardAcceptanceScenario.owner;
+  const wyatt = dashboardAcceptanceScenario.wyatt;
+  if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
+  expect(assignments).toMatchObject({ ok: true });
+  if (assignments.ok) expect(assignments.value).toContainEqual(expect.objectContaining({
+    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    roleId: "equipment-reviewer",
+  }));
 });
 
 Given("I have opened workspace roles with permission to manage {string}", async ({}, arg1: string) => {
@@ -1190,22 +1224,24 @@ When("I submit the revocation from the open panel", async ({}) => {
   throw new Error("Needs implementation");
 });
 
-Given("I can manage roles in {string} but have only employee access in {string}", async ({}, arg1: string, arg2: string) => {
-  // Step: Given I can manage roles in "Harbor Works" but have only employee access in "Pine Studio"
-  // From: e2e/features/pages/workspace-navigation.feature:105:7
-  throw new Error("Needs implementation");
+Given("I can manage roles in {string} but have only employee access in {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
+  expect(arg1).toBe("Harbor Works");
+  expect(arg2).toBe("Pine Studio");
+  await dashboardAcceptanceScenario.signInAsInitialAdministrator(page, authScenario, arg1);
+  await dashboardAcceptanceScenario.createWorkspaceForCurrentUser(arg2);
 });
 
-When("I return to workspace roles in {string}", async ({}, arg1: string) => {
-  // Step: When I return to workspace roles in "Harbor Works"
-  // From: e2e/features/pages/workspace-navigation.feature:110:7
-  throw new Error("Needs implementation");
+When("I return to workspace roles in {string}", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  await dashboardAcceptanceScenario.openWorkspace(page, arg1);
+  await page.goto(new URL("/settings/workspace-roles", page.url()).toString());
 });
 
-Then("I can manage the assignments for {string} alone", async ({}, arg1: string) => {
-  // Step: Then I can manage the assignments for "Harbor Works" alone
-  // From: e2e/features/pages/workspace-navigation.feature:111:7
-  throw new Error("Needs implementation");
+Then("I can manage the assignments for {string} alone", async ({ page, dashboardAcceptanceScenario }, arg1: string) => {
+  expect(arg1).toBe("Harbor Works");
+  expect(new URL(page.url()).host).toBe(new URL(dashboardAcceptanceScenario.url).host);
+  await expect(page.getByRole("heading", { name: "Workspace roles", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Grant a role", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Active assignments", exact: true })).toBeVisible();
 });
 
 // leave.feature
