@@ -24,7 +24,7 @@ Given("I authenticate with a provider that supplies no verified email", async ({
   await authScenario.useUnverifiedProviderEmail();
   await authScenario.signIn("development-github");
   await authScenario.rememberExistingAccount();
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   const session = await response.json() as { user?: { emailVerified?: boolean } };
   expect(response.ok()).toBeTruthy();
   expect(session.user?.emailVerified).toBe(false);
@@ -91,7 +91,7 @@ When("I authenticate with that provider", async ({ authScenario }) => {
 });
 
 Then("Wyatt authenticates or links my account according to the account-linking rules", async ({ page, authScenario }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBeTruthy();
   const session = await response.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
   expect(session.user).toMatchObject({
@@ -148,7 +148,7 @@ Given("I authenticate with a Wyatt account whose verified contact email is diffe
   await authScenario.signIn("development-discord");
   await authScenario.rememberExistingAccount();
   expect(authScenario.getExistingAccountEmail()).not.toBe(authScenario.getContactEmailAddress());
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   const session = await response.json() as { user?: { email?: string; emailVerified?: boolean } };
   expect(response.ok()).toBeTruthy();
   expect(session.user).toMatchObject({ email: authScenario.getExistingAccountEmail(), emailVerified: true });

@@ -34,7 +34,7 @@ export class DashboardAcceptanceScenario {
   async signInAsInitialAdministrator(page: Page, authScenario: AuthScenario, name = "Harbor Works"): Promise<void> {
     await authScenario.useMatchingVerifiedEmail();
     await authScenario.signUpWithProvider("development-github");
-    const response = await page.request.get("/api/auth/get-session");
+    const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
     if (!response.ok()) throw new Error(`Could not read verified administrator account (${response.status()})`);
     const session = await response.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
     const user = session.user;
@@ -82,7 +82,7 @@ export class DashboardAcceptanceScenario {
   ): Promise<string> {
     await authScenario.useMatchingVerifiedEmail();
     await authScenario.signUpWithProvider("development-github");
-    const response = await page.request.get("/api/auth/get-session");
+    const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
     if (!response.ok()) throw new Error(`Could not read verified dashboard account (${response.status()})`);
     const session = await response.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
     const user = session.user;

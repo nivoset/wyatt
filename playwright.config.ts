@@ -29,8 +29,9 @@ const requestedProjects = process.argv.flatMap((argument, index) => {
 });
 const unified = process.env.WYATT_UNIFIED_E2E === "true";
 const authURL = process.env.WYATT_E2E_AUTH_URL;
-const localAuthDomain = unified && !!authURL && !!process.env.WYATT_ORGANIZATION_BASE_DOMAIN
-  && new URL(authURL).hostname === `auth.${process.env.WYATT_ORGANIZATION_BASE_DOMAIN}`;
+const localAuthBaseURL = authURL ?? process.env.BETTER_AUTH_URL ?? process.env.WYATT_WEB_URL;
+const localAuthDomain = !!process.env.WYATT_ORGANIZATION_BASE_DOMAIN && !!localAuthBaseURL
+  && new URL(localAuthBaseURL).hostname === `auth.${process.env.WYATT_ORGANIZATION_BASE_DOMAIN}`;
 const localHostResolverRules = process.env.WYATT_ORGANIZATION_BASE_DOMAIN
   ? `MAP *.${process.env.WYATT_ORGANIZATION_BASE_DOMAIN} 127.0.0.1, MAP ${process.env.WYATT_ORGANIZATION_BASE_DOMAIN} 127.0.0.1`
   : undefined;

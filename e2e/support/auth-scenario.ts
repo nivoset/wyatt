@@ -8,7 +8,7 @@ import { createWyattApplication } from "@wyatt/service";
 export class AuthScenario {
   private readonly personaId = randomUUID();
   private selectedPersonaId = this.personaId;
-  private readonly baseURL = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+  private readonly baseURL = process.env.BETTER_AUTH_URL ?? process.env.WYATT_WEB_URL ?? "http://localhost:3000";
   private existingAccountEmail: string | undefined;
   private personaCookieSet = false;
   private emailMode: "matching" | "different" | "unverified" = "different";
@@ -64,7 +64,7 @@ export class AuthScenario {
   }
 
   private async createWorkspaceForSignedInAccount(): Promise<void> {
-    const sessionResponse = await this.page.request.get("/api/auth/get-session");
+    const sessionResponse = await this.page.request.get(new URL("/api/auth/get-session", this.page.url()).toString());
     if (!sessionResponse.ok()) throw new Error(`Wyatt could not read the test account session (${sessionResponse.status()})`);
     const session = await sessionResponse.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
     const user = session.user;
@@ -243,7 +243,7 @@ export class AuthScenario {
   async signUpWithProvider(providerId: "development-github" | "development-discord"): Promise<void> {
     const providerName = providerId === "development-github" ? "GitHub" : "Discord";
     await this.setDevelopmentPersonaCookie();
-    await this.page.goto("/login");
+    await this.page.goto(new URL("/login", this.baseURL).toString());
     const appOrigin = new URL(this.baseURL).origin;
     const applicationRequestBodies: string[] = [];
     const recordApplicationRequest = (request: PlaywrightRequest): void => {
@@ -269,7 +269,7 @@ export class AuthScenario {
 
   async beginSignIn(providerId: string): Promise<void> {
     await this.setDevelopmentPersonaCookie();
-    await this.page.goto("/");
+    await this.page.goto(new URL("/", this.baseURL).toString());
     const response = await this.page.evaluate(async ({ provider, callbackURL, errorCallbackURL }) => {
       const result = await fetch("/api/auth/sign-in/social", {
         method: "POST",

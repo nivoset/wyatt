@@ -14,7 +14,7 @@ Given("I have signed up with GitHub or Discord", async ({ authScenario, page, sc
 });
 
 Given("I do not yet belong to a Wyatt organization", async ({ page, authScenario, contractorInvitationScenario }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBeTruthy();
   const session = await response.json() as { user?: { organizationId?: string } };
   expect(session.user).toBeDefined();
@@ -22,7 +22,7 @@ Given("I do not yet belong to a Wyatt organization", async ({ page, authScenario
   expect(await contractorInvitationScenario.isMemberOfInvitedOrganization(authScenario.getProviderUserId())).toBe(false);
 });
 Given("I do not have a verified contact email address", async ({ page }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBeTruthy();
   const session = await response.json() as { user?: { emailVerified?: boolean } };
   expect(session.user?.emailVerified).toBe(false);
@@ -60,7 +60,7 @@ Then("I can choose to create a new organization or join an existing one", async 
   await expect(joinOrganization).toBeChecked();
 });
 Given("I have a verified contact email address", async ({ page }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBeTruthy();
   const session = await response.json() as { user?: { email?: string; emailVerified?: boolean } };
   expect(session.user?.email).toBeTruthy();
@@ -115,7 +115,7 @@ When("I verify the contact email address", async ({ page, authScenario }) => {
 });
 
 Then("I can continue creating the organization", async ({ page, authScenario }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   expect(await response.json()).toMatchObject({
     user: {
