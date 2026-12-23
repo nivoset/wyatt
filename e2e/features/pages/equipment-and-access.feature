@@ -24,7 +24,8 @@ Feature: Find equipment requests and manage workspace access
     When I return to the equipment queue from the message
     Then the unavailable request is absent from the queue
 
-  @id-job-010 @draft @needs-human-validation @category-supporting
+  # Temporarily skipped: approved lookup direction is workforce profile display name plus organization unit, but the data model and lookup are not implemented yet. Keep the original acceptance steps and remove @skip only after implementation and browser verification.
+  @id-job-010 @skip @draft @needs-human-validation @category-supporting
   Scenario: Find the correct account before granting a workspace role
     Given I am the initial administrator of "Harbor Works"
     And two linked workforce accounts named "Alex Lee" belong to different teams
