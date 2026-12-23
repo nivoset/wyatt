@@ -438,6 +438,7 @@ export interface WyattApplication extends Wyatt {
       getOwnContractorDocumentReview: PublicOperation<ContractorDocumentReview, { readonly reviewId: string }>;
       listContractorReminderCandidates: PublicOperation<readonly ContractorReminderCandidate[], Record<string, never>>;
       prepareContractorReminder: PublicOperation<ContractorReminderPreview, { readonly contractorPrincipalId: string }>;
+      confirmContractorReminder: PublicOperation<{ readonly queued: true; readonly duplicate: boolean }, { readonly contractorPrincipalId: string; readonly confirmationId: string }>;
       submitOwnEmployeeI9SectionOne: PublicOperation<EmployeeI9SectionOneReceipt, SubmitEmployeeI9SectionOneInput>;
       getOwnEmployeeI9SectionOne: PublicOperation<EmployeeI9SectionOneReceipt, Record<string, never>>;
       recordFormI9Review: PublicOperation<RecordEmployeeI9ReviewOutput, RecordEmployeeI9ReviewInput>;

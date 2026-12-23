@@ -3,6 +3,7 @@ import type { ExecutionContext } from '@wyatt/kernel';
 import { getWyatt } from '@/server/wyatt';
 import * as styles from '../page.css';
 import { status, workItem, workList, workPanel } from './dashboard.css';
+import { confirmContractorReminder } from './contractor-reminder-action';
 
 export async function ContractorReminderReview({ context, contractorPrincipalId }: {
   context: ExecutionContext;
@@ -40,11 +41,13 @@ export async function ContractorReminderReview({ context, contractorPrincipalId 
         <ul aria-label="Outstanding assigned tasks">
           {selected.value.outstandingTaskNames.map((taskName, index) => <li key={`${taskName}-${index}`}>{taskName}</li>)}
         </ul>
-        <p className={styles.cardMeta}>Task details stay in Wyatt. This preview does not send or queue email.</p>
-        <div>
-          <button type="button" disabled title="Email delivery is not enabled in this workflow">Send</button>{' '}
+        <p className={styles.cardMeta}>Task details stay in Wyatt. Confirm queues only this generic message for delivery.</p>
+        <form action={confirmContractorReminder}>
+          <input type="hidden" name="contractorPrincipalId" value={selected.value.contractorPrincipalId} />
+          <input type="hidden" name="confirmationId" value={selected.value.confirmationId} />
+          <button type="submit">Send</button>{' '}
           <Link className={styles.publicHomeLink} href="/dashboard">Cancel</Link>
-        </div>
+        </form>
       </> : <p role="alert">This contractor reminder is unavailable.</p>}
     </section>}
   </section>;

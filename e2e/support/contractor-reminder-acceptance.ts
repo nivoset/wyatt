@@ -11,6 +11,7 @@ export class ContractorReminderAcceptanceScenario {
   private readonly peerTaskName = 'Other contractor private task';
   private outstandingBefore = 0;
   private queuedBefore = 0;
+  private lastConfirmationId?: string;
 
   async provision(dashboard: DashboardAcceptanceScenario): Promise<void> {
     const owner = dashboard.owner;
@@ -75,6 +76,27 @@ export class ContractorReminderAcceptanceScenario {
   get rileyTasks(): readonly string[] { return this.taskNames; }
   get peerTask(): string { return this.peerTaskName; }
   get rileyPrincipal(): string { return this.rileyPrincipalId; }
+  set confirmationId(value: string) { this.lastConfirmationId = value; }
+
+  async confirmAgain(dashboard: DashboardAcceptanceScenario) {
+    const actor = dashboard.actor;
+    const wyatt = dashboard.wyatt;
+    if (!actor || !wyatt || !this.lastConfirmationId) throw new Error('A confirmed reminder and administrator context are required');
+    return wyatt.modules.onboarding.confirmContractorReminder(actor, {
+      contractorPrincipalId: this.rileyPrincipalId,
+      confirmationId: this.lastConfirmationId,
+    });
+  }
+
+  async removeRileyAssignments(): Promise<void> {
+    if (!this.database || !this.organizationId) throw new Error('Reminder data must be provisioned first');
+    await withOrganization(this.database, { organizationId: this.organizationId }, async (_transaction, client) => {
+      await client.query(
+        'DELETE FROM onboarding.contractor_document_reviews WHERE organization_id = $1 AND contractor_onboarding_id IN (SELECT id FROM onboarding.contractor_onboardings WHERE organization_id = $1 AND contractor_principal_id = $2)',
+        [this.organizationId, this.rileyPrincipalId],
+      );
+    });
+  }
 
   async reminderWasNotQueued(): Promise<boolean> {
     if (!this.database || !this.organizationId) throw new Error('Reminder data must be provisioned first');
@@ -84,6 +106,30 @@ export class ContractorReminderAcceptanceScenario {
         [this.organizationId],
       );
       return Number(result.rows[0]?.count ?? '0') === this.queuedBefore;
+    });
+  }
+
+  async queuedReminderPayload(): Promise<{ destinationEmail: string; message: string } | undefined> {
+    if (!this.database || !this.organizationId) throw new Error('Reminder data must be provisioned first');
+    return withOrganization(this.database, { organizationId: this.organizationId }, async (_transaction, client) => {
+      const result = await client.query<{ payload: unknown }>(
+        "SELECT payload FROM platform.outbox WHERE organization_id = $1 AND event_type = 'onboarding.contractor-reminder-confirmed.v1'",
+        [this.organizationId],
+      );
+      const payload = result.rows[0]?.payload;
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return undefined;
+      return payload as { destinationEmail: string; message: string };
+    });
+  }
+
+  async queuedReminderIsUnique(): Promise<boolean> {
+    if (!this.database || !this.organizationId) throw new Error('Reminder data must be provisioned first');
+    return withOrganization(this.database, { organizationId: this.organizationId }, async (_transaction, client) => {
+      const result = await client.query<{ count: string }>(
+        "SELECT count(*)::text AS count FROM platform.outbox WHERE organization_id = $1 AND event_type = 'onboarding.contractor-reminder-confirmed.v1'",
+        [this.organizationId],
+      );
+      return Number(result.rows[0]?.count ?? '0') === 1;
     });
   }
 
@@ -101,6 +147,7 @@ export class ContractorReminderAcceptanceScenario {
   async close(): Promise<void> {
     if (this.database && this.organizationId) {
       await withOrganization(this.database, { organizationId: this.organizationId }, async (_transaction, client) => {
+        await client.query("DELETE FROM platform.outbox WHERE organization_id = $1 AND event_type = 'onboarding.contractor-reminder-confirmed.v1'", [this.organizationId]);
         await client.query('DELETE FROM onboarding.contractor_document_reviews WHERE organization_id = $1 AND contractor_onboarding_id IN (SELECT id FROM onboarding.contractor_onboardings WHERE organization_id = $1 AND contractor_principal_id = ANY($2::text[]))', [this.organizationId, [this.rileyPrincipalId, this.peerPrincipalId]]);
         await client.query('DELETE FROM onboarding.contractor_onboardings WHERE organization_id = $1 AND contractor_principal_id = ANY($2::text[])', [this.organizationId, [this.rileyPrincipalId, this.peerPrincipalId]]);
         await client.query('DELETE FROM access.contractor_memberships WHERE organization_id = $1 AND principal_id = ANY($2::text[])', [this.organizationId, [this.rileyPrincipalId, this.peerPrincipalId]]);

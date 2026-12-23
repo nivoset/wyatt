@@ -77,11 +77,11 @@ test('role changes are audited and resolve only for the linked employee in their
     const administratorPermissions = await run('getOwnWorkspacePermissions', admin, {});
     assert.equal(administratorPermissions.ok, true);
     if (!administratorPermissions.ok) throw new Error('Expected the initial administrator permissions');
-    assert.equal(administratorPermissions.value.includes('onboarding.contractor.reminder.prepare'), true);
+    assert.equal(administratorPermissions.value.includes('onboarding.contractor.reminder.send'), true);
     const reviewerPermissions = await run('getOwnWorkspacePermissions', employee, {});
     assert.equal(reviewerPermissions.ok, true);
     if (!reviewerPermissions.ok) throw new Error('Expected employee/reviewer permissions');
-    assert.equal(reviewerPermissions.value.includes('onboarding.contractor.reminder.prepare'), false);
+    assert.equal(reviewerPermissions.value.includes('onboarding.contractor.reminder.send'), false);
     assert.deepEqual(await run('getOwnWorkspacePermissions', user(organizationB, employeeId), {}), { ok: true, value: [] });
     assert.deepEqual(await run('listWorkspaceRoleAssignments', employee, {}), { ok: false, error: { code: 'forbidden' } });
 

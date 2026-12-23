@@ -22,7 +22,7 @@ Given('Riley has unfinished onboarding tasks assigned to Riley', async ({
 Given('an administrator is authorized to send Riley an onboarding reminder', async ({ dashboardAcceptanceScenario, contractorReminderAcceptanceScenario }) => {
   const actor = dashboardAcceptanceScenario.actor;
   const wyatt = dashboardAcceptanceScenario.wyatt;
-  expect(actor?.principal.permissions).toContain('onboarding.contractor.reminder.prepare');
+  expect(actor?.principal.permissions).toContain('onboarding.contractor.reminder.send');
   expect(wyatt).toBeDefined();
   if (!actor || !wyatt) throw new Error('Authorized administrator fixture is missing');
   const target = { contractorPrincipalId: contractorReminderAcceptanceScenario.rileyPrincipal };
@@ -36,10 +36,16 @@ Given('an administrator is authorized to send Riley an onboarding reminder', asy
   }, target);
   expect(denied).toEqual({ ok: false, error: { code: 'forbidden' } });
 
-  const foreignTenant = await wyatt.modules.onboarding.prepareContractorReminder({
+  if (!preview.ok) throw new Error('Reminder preview is required to verify tenant isolation');
+  const deniedConfirm = await wyatt.modules.onboarding.confirmContractorReminder({
+    ...actor,
+    principal: { ...actor.principal, permissions: [] },
+  }, { ...target, confirmationId: preview.value.confirmationId });
+  expect(deniedConfirm).toEqual({ ok: false, error: { code: 'forbidden' } });
+  const foreignTenant = await wyatt.modules.onboarding.confirmContractorReminder({
     ...actor,
     organizationId: randomUUID() as typeof actor.organizationId,
-  }, target);
+  }, { ...target, confirmationId: preview.value.confirmationId });
   expect(foreignTenant).toEqual({ ok: false, error: { code: 'not_found' } });
 });
 
@@ -101,10 +107,43 @@ When('the administrator cancels the reminder', async ({ page }) => {
   await page.getByRole('link', { name: 'Cancel' }).click();
 });
 
+When('the administrator confirms Riley\'s reminder', async ({ page, contractorReminderAcceptanceScenario }) => {
+  contractorReminderAcceptanceScenario.confirmationId = await page.locator('input[name="confirmationId"]').inputValue();
+  await page.getByRole('button', { name: 'Send' }).click();
+});
+
+When('Riley\'s assigned tasks become unavailable before confirmation', async ({ contractorReminderAcceptanceScenario }) => {
+  await contractorReminderAcceptanceScenario.removeRileyAssignments();
+});
+
 Then('Wyatt does not queue a reminder email', async ({ contractorReminderAcceptanceScenario }) => {
   expect(await contractorReminderAcceptanceScenario.reminderWasNotQueued()).toBe(true);
 });
 
 Then('Riley\'s onboarding progress remains unchanged', async ({ contractorReminderAcceptanceScenario }) => {
   expect(await contractorReminderAcceptanceScenario.progressIsUnchanged()).toBe(true);
+});
+
+Then('Wyatt queues one generic reminder for Riley', async ({ page, dashboardAcceptanceScenario, contractorReminderAcceptanceScenario }) => {
+  await expect(page).toHaveURL(/reminder=queued/);
+  expect(await contractorReminderAcceptanceScenario.queuedReminderIsUnique()).toBe(true);
+  const retry = await contractorReminderAcceptanceScenario.confirmAgain(dashboardAcceptanceScenario);
+  expect(retry).toEqual({ ok: true, value: { queued: true, duplicate: true } });
+  expect(await contractorReminderAcceptanceScenario.queuedReminderIsUnique()).toBe(true);
+  expect(await contractorReminderAcceptanceScenario.queuedReminderPayload()).toEqual({
+    destinationEmail: contractorReminderAcceptanceScenario.rileyEmail,
+    message: 'You have outstanding onboarding tasks in Wyatt. Sign in to review your checklist and complete the remaining items.',
+  });
+});
+
+Then('the queued reminder contains no task names or case details', async ({ contractorReminderAcceptanceScenario }) => {
+  const payload = await contractorReminderAcceptanceScenario.queuedReminderPayload();
+  expect(payload).toBeDefined();
+  const serialized = JSON.stringify(payload);
+  for (const taskName of contractorReminderAcceptanceScenario.rileyTasks) expect(serialized).not.toContain(taskName);
+  expect(serialized).not.toContain(contractorReminderAcceptanceScenario.peerTask);
+});
+
+Then('the reminder confirmation is unavailable', async ({ page }) => {
+  await expect(page).toHaveURL(/reminder=unavailable/);
 });

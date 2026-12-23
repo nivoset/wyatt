@@ -82,7 +82,7 @@ export async function LiveDashboard({
   const canDecideAssignedTimeAway = context.principal.permissions.includes("timekeeping.time_away.assigned.decide");
   const canReadAssignedEquipment = context.principal.permissions.includes("procurement.request.read_assigned");
   const canManageWorkspaceRoles = context.principal.permissions.includes("access.workspace_roles.manage");
-  const canPrepareContractorReminder = context.principal.permissions.includes("onboarding.contractor.reminder.prepare");
+  const canPrepareContractorReminder = context.principal.permissions.includes("onboarding.contractor.reminder.send");
   const contractorOnboarding = contractor.ok ? await onboarding.listOwnContractorOnboardings(context, {}) : undefined;
   const widgetCatalog: DashboardWidgetChoice[] = [
     ...(employee.ok ? [{ id: "my-work-profile", name: "My work profile" }] : []),

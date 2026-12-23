@@ -23,3 +23,19 @@ Feature: Review a contractor onboarding reminder
     When the administrator cancels the reminder
     Then Wyatt does not queue a reminder email
     And Riley's onboarding progress remains unchanged
+
+  @contractor-reminder-confirm @reviewed @category-supporting @actor_people_ops @operation_notify
+  Scenario: Confirm a contractor reminder through the generic notification outbox
+    Given an authorized administrator is reviewing Riley's prepared onboarding reminder
+    When the administrator confirms Riley's reminder
+    Then Wyatt queues one generic reminder for Riley
+    And the queued reminder contains no task names or case details
+    And Riley's onboarding progress remains unchanged
+
+  @contractor-reminder-stale-confirm @reviewed @category-supporting @actor_people_ops @operation_notify
+  Scenario: Refuse confirmation after Riley's assigned tasks are no longer outstanding
+    Given an authorized administrator is reviewing Riley's prepared onboarding reminder
+    When Riley's assigned tasks become unavailable before confirmation
+    And the administrator confirms Riley's reminder
+    Then Wyatt does not queue a reminder email
+    And the reminder confirmation is unavailable
