@@ -15,7 +15,8 @@ const titleCase = (slug: string) =>
 async function featureAreas() {
   "use cache";
   const root = path.join(process.cwd(), "../../e2e", "features");
-  const dirs = (await readdir(root, { withFileTypes: true })).filter((dir) => dir.isDirectory());
+  const dirs = (await readdir(root, { withFileTypes: true }))
+    .filter((dir) => dir.isDirectory() && !dir.name.startsWith("."));
   return Promise.all(
     dirs.map(async (dir) => {
       const files = await readdir(path.join(root, dir.name));

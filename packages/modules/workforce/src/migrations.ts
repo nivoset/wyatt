@@ -333,4 +333,8 @@ export const workforceMigrations = [
     version: '0083-solely-automated-decision-assessment',
     sql: readFileSync(new URL('../migrations/0083-solely-automated-decision-assessment.sql', import.meta.url), 'utf8'),
   },
+  {
+    version: '0084-workforce-profile-display-name',
+    sql: readFileSync(new URL('../migrations/0084-workforce-profile-display-name.sql', import.meta.url), 'utf8'),
+  },
 ] as const;

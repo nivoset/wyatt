@@ -36,6 +36,7 @@ interface EmployeeProfileRow extends Record<string, unknown> {
   readonly id: string;
   readonly organizationId: string;
   readonly personId: string;
+  readonly displayName: string | null;
   readonly role: string;
   readonly managerId: string;
   readonly workLocation: string | null;
@@ -148,21 +149,22 @@ export class PostgresEmployeeProfileRepository implements
   async create(organizationId: string, input: CreateEmployeeProfileInput): Promise<EmployeeProfile> {
     const result = await this.transaction.execute<EmployeeProfileRow>(sql`
       INSERT INTO workforce.employee_profiles (
-        organization_id, person_id, role, manager_id, work_location,
+        organization_id, person_id, display_name, role, manager_id, work_location,
         engagement_category, occupation, job_title
       )
       VALUES (
-        ${organizationId}, ${input.personId}, ${input.role}, ${input.managerId}, ${input.workLocation ?? null},
+        ${organizationId}, ${input.personId}, ${input.displayName?.trim() || null}, ${input.role}, ${input.managerId}, ${input.workLocation ?? null},
         ${input.engagementCategory}, ${input.occupation}, ${input.jobTitle}
       )
       RETURNING
-        id, organization_id AS "organizationId", person_id AS "personId", role,
+        id, organization_id AS "organizationId", person_id AS "personId", display_name AS "displayName", role,
         manager_id AS "managerId", work_location AS "workLocation",
         engagement_category AS "engagementCategory", occupation, job_title AS "jobTitle"
     `);
     const profile = result.rows[0];
     if (!profile) throw new Error('Employee profile insert returned no row');
-    return { ...profile, workLocation: profile.workLocation ?? undefined };
+    const { displayName: _displayName, ...publicProfile } = profile;
+    return { ...publicProfile, workLocation: profile.workLocation ?? undefined };
   }
 
   async findByPersonId(organizationId: string, personId: string): Promise<boolean> {
@@ -378,7 +380,7 @@ export class PostgresEmployeeProfileRepository implements
   async update(organizationId: string, input: UpdateEmployeeProfileAssignmentInput): Promise<EmployeeProfile | undefined> {
     const previousResult = await this.transaction.execute<EmployeeProfileRow>(sql`
       SELECT
-        id, organization_id AS "organizationId", person_id AS "personId", role,
+        id, organization_id AS "organizationId", person_id AS "personId", display_name AS "displayName", role,
         manager_id AS "managerId", work_location AS "workLocation",
         engagement_category AS "engagementCategory", occupation, job_title AS "jobTitle"
       FROM workforce.employee_profiles
@@ -400,13 +402,14 @@ export class PostgresEmployeeProfileRepository implements
       SET manager_id = ${input.managerId}, work_location = ${input.workLocation}
       WHERE organization_id = ${organizationId} AND id = ${input.profileId}
       RETURNING
-        id, organization_id AS "organizationId", person_id AS "personId", role,
+        id, organization_id AS "organizationId", person_id AS "personId", display_name AS "displayName", role,
         manager_id AS "managerId", work_location AS "workLocation",
         engagement_category AS "engagementCategory", occupation, job_title AS "jobTitle"
     `);
     const updated = updatedResult.rows[0];
     if (!updated) throw new Error('Employee profile assignment update returned no row');
-    return { ...updated, workLocation: updated.workLocation ?? undefined };
+    const { displayName: _displayName, ...publicProfile } = updated;
+    return { ...publicProfile, workLocation: updated.workLocation ?? undefined };
   }
 
   async listAssignmentHistory(organizationId: string, profileId: string): Promise<readonly EmployeeProfileAssignmentHistory[]> {
@@ -427,7 +430,7 @@ export class PostgresEmployeeProfileRepository implements
   async correct(organizationId: string, input: CorrectEmployeeProfileInput): Promise<EmployeeProfile | undefined> {
     const previousResult = await this.transaction.execute<EmployeeProfileRow>(sql`
       SELECT
-        id, organization_id AS "organizationId", person_id AS "personId", role,
+        id, organization_id AS "organizationId", person_id AS "personId", display_name AS "displayName", role,
         manager_id AS "managerId", work_location AS "workLocation",
         engagement_category AS "engagementCategory", occupation, job_title AS "jobTitle"
       FROM workforce.employee_profiles
@@ -436,14 +439,17 @@ export class PostgresEmployeeProfileRepository implements
     `);
     const previousRow = previousResult.rows[0];
     if (!previousRow) return undefined;
+    const displayName = input.correctedProfile.displayName ?? previousRow.displayName ?? undefined;
+    const { displayName: _previousDisplayName, ...previousProfileRow } = previousRow;
+    const { displayName: _correctedDisplayName, ...correctedProfileInput } = input.correctedProfile;
     const previousProfile: EmployeeProfile = {
-      ...previousRow,
+      ...previousProfileRow,
       workLocation: previousRow.workLocation ?? undefined,
     };
     const correctedProfile: EmployeeProfile = {
       id: previousProfile.id,
       organizationId,
-      ...input.correctedProfile,
+      ...correctedProfileInput,
       workLocation: input.correctedProfile.workLocation ?? undefined,
     };
 
@@ -459,19 +465,20 @@ export class PostgresEmployeeProfileRepository implements
 
     const correctedResult = await this.transaction.execute<EmployeeProfileRow>(sql`
       UPDATE workforce.employee_profiles
-      SET person_id = ${correctedProfile.personId}, role = ${correctedProfile.role},
+      SET person_id = ${correctedProfile.personId}, display_name = ${displayName ?? null}, role = ${correctedProfile.role},
         manager_id = ${correctedProfile.managerId}, work_location = ${correctedProfile.workLocation ?? null},
         engagement_category = ${correctedProfile.engagementCategory}, occupation = ${correctedProfile.occupation},
         job_title = ${correctedProfile.jobTitle}
       WHERE organization_id = ${organizationId} AND id = ${input.profileId}
       RETURNING
-        id, organization_id AS "organizationId", person_id AS "personId", role,
+        id, organization_id AS "organizationId", person_id AS "personId", display_name AS "displayName", role,
         manager_id AS "managerId", work_location AS "workLocation",
         engagement_category AS "engagementCategory", occupation, job_title AS "jobTitle"
     `);
     const corrected = correctedResult.rows[0];
     if (!corrected) throw new Error('Employee profile correction returned no row');
-    return { ...corrected, workLocation: corrected.workLocation ?? undefined };
+    const { displayName: _displayName, ...publicProfile } = corrected;
+    return { ...publicProfile, workLocation: corrected.workLocation ?? undefined };
   }
 
   async listCorrectionHistory(

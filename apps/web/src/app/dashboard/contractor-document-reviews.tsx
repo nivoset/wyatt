@@ -24,7 +24,7 @@ export async function ContractorDocumentReviews({ context, reviewId }: {
             {reviews.value.map((review) => (
               <li className={workItem} key={review.id}>
                 <Link className={styles.publicHomeLink} href={`/dashboard?${new URLSearchParams({ documentReview: review.id })}#document-review-details`}>
-                  Review engagement documents
+                  {review.taskName}
                 </Link>
                 <span className={status}>Outstanding</span>
               </li>
@@ -36,6 +36,8 @@ export async function ContractorDocumentReviews({ context, reviewId }: {
           <h3 className={styles.cardTitle} id="document-review-details-heading">Engagement document review</h3>
           {selected?.ok ? (
             <>
+              <p>Task: {selected.value.taskName}</p>
+              <p>Engagement: {selected.value.engagementId}</p>
               <p>Status: Outstanding</p>
               <p>{selected.value.instructions}</p>
               <ul aria-label="Document references">

@@ -4,6 +4,7 @@ export const ASSIGN_CONTRACTOR_DOCUMENT_REVIEW_PERMISSION = 'onboarding.contract
 export type AssignContractorDocumentReviewInput = {
   readonly onboardingId: string;
   readonly engagementId: string;
+  readonly taskName: string;
   readonly documentIds: readonly string[];
   readonly instructions: string;
 };
@@ -38,13 +39,14 @@ export async function assignContractorDocumentReview(
   const input = object(value);
   const onboardingId = input.onboardingId;
   const engagementId = input.engagementId;
+  const taskName = text(input.taskName, 120);
   const instructions = text(input.instructions, 2000);
-  if (typeof onboardingId !== 'string' || !UUID.test(onboardingId) || typeof engagementId !== 'string' || !UUID.test(engagementId)
+  if (typeof onboardingId !== 'string' || !UUID.test(onboardingId) || typeof engagementId !== 'string' || !UUID.test(engagementId) || !taskName
     || !instructions || !Array.isArray(input.documentIds) || !input.documentIds.length || input.documentIds.length > 50
     || input.documentIds.some((id) => typeof id !== 'string' || !UUID.test(id))) {
     return err({ code: 'invalid_input' });
   }
-  const assigned = await repository.assign(context, { onboardingId, engagementId, documentIds: input.documentIds as string[], instructions });
+  const assigned = await repository.assign(context, { onboardingId, engagementId, taskName, documentIds: input.documentIds as string[], instructions });
   return assigned ? ok(assigned) : err({ code: 'not_found' });
 }
 

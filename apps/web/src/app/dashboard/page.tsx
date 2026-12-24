@@ -30,7 +30,7 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/dashboard">, 
   const organizationId = workspaceIdFromHost(host ?? "", baseDomain);
   if (!organizationId) notFound();
 
-  const { evidence, equipment, timeAway, documentReview } = await searchParams;
+  const { evidence, equipment, timeAway, documentReview, contractorReminder } = await searchParams;
   return <LiveDashboard
     organizationId={organizationId}
     requestHeaders={requestHeaders}
@@ -38,6 +38,7 @@ async function DashboardContent({ searchParams }: Pick<PageProps<"/dashboard">, 
     equipmentRequestId={typeof equipment === "string" ? equipment : undefined}
     timeAwayRequestId={typeof timeAway === "string" ? timeAway : undefined}
     documentReviewId={typeof documentReview === "string" ? documentReview : undefined}
+    contractorReminderId={typeof contractorReminder === "string" ? contractorReminder : undefined}
   />;
 }
 
@@ -62,6 +63,7 @@ async function TestDashboard({ host }: { host: string | null }) {
           <>
             <a className={frame.navLink} href="#dashboard-overview">Overview</a>
             <a className={frame.navLink} href="#sample-work">Sample work</a>
+            <Link className={frame.navLink} href="/demo">Time-off demo</Link>
           </>
         }
       />

@@ -18,11 +18,22 @@ export class ContractorDashboardAcceptanceScenario {
   private wyatt?: WyattApplication;
   private organizationId?: OrganizationId;
   private dashboardURL?: string;
-  private ownReferences: string[] = [];
+  private ownAssignments: {
+    readonly name: string;
+    readonly engagementId: string;
+    readonly documentLabel: string;
+    readonly documentReferences: readonly string[];
+    readonly instructions: string;
+  }[] = [];
   private peerReference?: string;
+  private peerTask?: { readonly name: string; readonly instructions: string };
   readonly instructions = "Review the assigned engagement documents and contact Harbor Works if a reference is unavailable.";
 
-  async provisionLinkedContractor(contractor: { id: string; email: string }): Promise<void> {
+  async provisionLinkedContractor(
+    contractor: { id: string; email: string },
+    tasks?: readonly { readonly name: string; readonly documentLabel: string; readonly instructions: string }[],
+    peerTaskName = "Review engagement documents",
+  ): Promise<void> {
     const ownerUrl = process.env.DATABASE_OWNER_URL;
     const appUrl = process.env.DATABASE_APP_URL;
     const baseDomain = process.env.WYATT_ORGANIZATION_BASE_DOMAIN ?? "localtest.me";
@@ -64,11 +75,16 @@ export class ContractorDashboardAcceptanceScenario {
     this.organizationId = created.value.id;
     const adminContext: ExecutionContext = { organizationId: created.value.id, principal: administrator, now: new Date() };
 
-    const own = await this.provisionContractorOnboarding(contractor.id, contractor.email, adminContext);
+    const own = await this.provisionContractorOnboarding(contractor.id, contractor.email, adminContext, tasks ?? [
+      { name: "Review engagement documents", documentLabel: "Engagement document", instructions: this.instructions },
+    ]);
     const peerId = `dashboard-peer-${randomUUID()}`;
-    const peer = await this.provisionContractorOnboarding(peerId, `dashboard-peer-${randomUUID()}@wyatt.test`, adminContext);
-    this.ownReferences = own.references;
+    const peer = await this.provisionContractorOnboarding(peerId, `dashboard-peer-${randomUUID()}@wyatt.test`, adminContext, [
+      { name: peerTaskName, documentLabel: "Peer-only task guide", instructions: "Do not expose this task to another contractor." },
+    ]);
+    this.ownAssignments = own.assignments;
     this.peerReference = peer.references[0];
+    this.peerTask = peer.assignments[0] ? { name: peer.assignments[0].name, instructions: peer.assignments[0].instructions } : undefined;
 
     const host = workspaceHost(created.value.id, baseDomain);
     const appOrigin = process.env.WYATT_E2E_AUTH_URL ?? process.env.BETTER_AUTH_URL ?? "http://localhost:3101";
@@ -77,7 +93,14 @@ export class ContractorDashboardAcceptanceScenario {
     this.dashboardURL = url.toString();
   }
 
-  private async provisionContractorOnboarding(principalId: string, email: string, adminContext: ExecutionContext) {
+  private async provisionContractorOnboarding(
+    principalId: string,
+    email: string,
+    adminContext: ExecutionContext,
+    tasks: readonly { readonly name: string; readonly documentLabel: string; readonly instructions: string }[] = [
+      { name: "Review engagement documents", documentLabel: "Engagement document", instructions: this.instructions },
+    ],
+  ) {
     if (!this.wyatt || !this.appDatabase) throw new Error("Provision the Harbor Works workspace first");
     const contractorContext: ExecutionContext = {
       organizationId: adminContext.organizationId,
@@ -98,16 +121,22 @@ export class ContractorDashboardAcceptanceScenario {
     });
     if (!onboarding.ok) throw new Error(`Could not provision contractor onboarding (${onboarding.error.code})`);
 
-    const references = [randomUUID(), randomUUID()];
-    const engagementId = randomUUID();
-    const assigned = await this.wyatt.modules.onboarding.assignContractorDocumentReview(adminContext, {
-      onboardingId: onboarding.value.id,
-      engagementId,
-      documentIds: references,
-      instructions: this.instructions,
-    });
-    if (!assigned.ok) throw new Error(`Could not assign contractor document references (${assigned.error.code})`);
-    return { references };
+    const assignments = [];
+    for (const task of tasks) {
+      const documentReferences = [randomUUID()];
+      const engagementId = randomUUID();
+      const instructions = `${task.instructions} ${task.documentLabel} is available using document reference ${documentReferences[0]}.`;
+      const assigned = await this.wyatt.modules.onboarding.assignContractorDocumentReview(adminContext, {
+        onboardingId: onboarding.value.id,
+        engagementId,
+        taskName: task.name,
+        documentIds: documentReferences,
+        instructions,
+      });
+      if (!assigned.ok) throw new Error(`Could not assign contractor document references (${assigned.error.code})`);
+      assignments.push({ ...task, engagementId, documentReferences, instructions });
+    }
+    return { assignments, references: assignments.flatMap(({ documentReferences }) => documentReferences) };
   }
 
   get url(): string {
@@ -116,7 +145,27 @@ export class ContractorDashboardAcceptanceScenario {
   }
 
   get documentReferences(): readonly string[] {
-    return this.ownReferences;
+    return this.ownAssignments.flatMap(({ documentReferences }) => documentReferences);
+  }
+
+  get taskAssignments(): readonly {
+    readonly name: string;
+    readonly engagementId: string;
+    readonly documentLabel: string;
+    readonly documentReferences: readonly string[];
+    readonly instructions: string;
+  }[] {
+    return this.ownAssignments;
+  }
+
+  get otherContractorTaskName(): string {
+    if (!this.peerTask) throw new Error("Provision the other contractor assignment first");
+    return this.peerTask.name;
+  }
+
+  get otherContractorTaskInstructions(): string {
+    if (!this.peerTask) throw new Error("Provision the other contractor assignment first");
+    return this.peerTask.instructions;
   }
 
   get otherContractorDocumentReference(): string {

@@ -78,7 +78,7 @@ Then("Wyatt creates an account for my provider identity", async ({ page, authSce
   const email = identity?.[1];
   expect(email).toBeTruthy();
   expect(email).not.toBe(authScenario.getExistingAccountEmail());
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   const session = await response.json() as { user?: { id?: string; email?: string } };
   expect(session.user).toMatchObject({ id: expect.any(String), email });
@@ -184,7 +184,7 @@ When("I visit the Wyatt login page", async ({ page }) => {
 
 Given("I have no active Wyatt session", async ({ page }) => {
   await page.context().clearCookies();
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   expect(await response.json()).toBeNull();
 });
@@ -201,7 +201,7 @@ When("I choose the local development test account", async ({ page }) => {
 
 Then("I am signed in as Wyatt's local development test account", async ({ page }) => {
   await expect(page.getByText("Signed in as local-test-account@wyatt.test")).toBeVisible();
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   expect(await response.json()).toMatchObject({
     user: { email: "local-test-account@wyatt.test", emailVerified: true },
@@ -275,7 +275,7 @@ When("the provider confirms my identity and returns me to Wyatt", async ({ authS
 });
 
 Then("Wyatt creates or authenticates my provider account", async ({ page, authScenario }) => {
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBeTruthy();
   const session = await response.json() as { user?: { id?: string } };
   expect(session.user?.id).toBe(authScenario.getProviderUserId());
@@ -342,7 +342,7 @@ When("I sign out from connected accounts", async ({ page }) => {
 Then("the public home is visible and my session is cleared", async ({ page }) => {
   await expect(page).toHaveURL((url) => url.pathname === "/");
   await expect(page.getByRole("heading", { name: "A clearer home for people operations." })).toBeVisible();
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   expect(await response.json()).toBeNull();
 });

@@ -48,7 +48,7 @@ async function ConfiguredLoginOptions({ searchParams }: LoginPageProps) {
   const query = await searchParams;
   let callbackURL = internalCallbackPath(query.next) ?? "/settings/connected-accounts";
   if (workspaceId) {
-    const callbackPath = hasInvitation ? "/api/contractor-invitation/redeem" : "/";
+    const callbackPath = hasInvitation ? "/api/contractor-invitation/redeem" : "/dashboard";
     callbackURL = createWorkspaceRouteURL(workspaceId, baseDomain, callbackPath).toString();
   }
   const error = query.error;

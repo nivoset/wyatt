@@ -13,7 +13,9 @@ export interface WorkspaceRoleAuthority {
 
 export interface WorkspaceRoleRepository {
   isActive(context: ExecutionContext, principalId: PrincipalId): Promise<boolean>;
-  record(context: ExecutionContext, input: ChangeWorkspaceRoleInput, action: 'grant' | 'revoke'): Promise<void>;
+  ensureInitialAdministrator(context: ExecutionContext): Promise<void>;
+  isWorkspaceAdministrator(context: ExecutionContext, principalId: PrincipalId): Promise<boolean>;
+  record(context: ExecutionContext, input: ChangeWorkspaceRoleInput, action: 'grant' | 'revoke'): Promise<boolean>;
   list(context: ExecutionContext, target?: PrincipalId): Promise<readonly WorkspaceRoleAssignment[]>;
 }
 
@@ -37,12 +39,21 @@ function parseChange(input: unknown): ChangeWorkspaceRoleInput | undefined {
 }
 
 export function createWorkspaceRoleOperations(authority: WorkspaceRoleAuthority | undefined) {
+  async function isWorkspaceAdministrator(
+    context: ExecutionContext,
+    repository: WorkspaceRoleRepository,
+    transaction: unknown,
+  ): Promise<boolean> {
+    if (!authority || !isVerifiedUser(context)) return false;
+    if (await authority.isInitialAdministrator(context, transaction)) {
+      await repository.ensureInitialAdministrator(context);
+    }
+    return await repository.isActive(context, context.principal.id)
+      && await repository.isWorkspaceAdministrator(context, context.principal.id);
+  }
+
   async function canManage(context: ExecutionContext, repository: WorkspaceRoleRepository, transaction: unknown): Promise<boolean> {
-    return Boolean(
-      authority && isVerifiedUser(context)
-      && await authority.isInitialAdministrator(context, transaction)
-      && await repository.isActive(context, context.principal.id),
-    );
+    return isWorkspaceAdministrator(context, repository, transaction);
   }
 
   async function change(
@@ -55,12 +66,15 @@ export function createWorkspaceRoleOperations(authority: WorkspaceRoleAuthority 
     if (!(await canManage(context, repository, transaction))) return err({ code: 'forbidden' });
     const assignment = parseChange(input);
     if (!assignment) return err({ code: 'invalid_input' });
-    if (assignment.targetPrincipalId === context.principal.id) return err({ code: 'forbidden' });
+    if (assignment.targetPrincipalId === context.principal.id && !(assignment.roleId === 'workspace-admin' && action === 'revoke')) {
+      return err({ code: 'forbidden' });
+    }
     if (action === 'grant' && (
       !authority || !(await authority.isLinkedEmployee(context, assignment.targetPrincipalId, transaction))
       || !(await repository.isActive(context, assignment.targetPrincipalId))
     )) return err({ code: 'not_found' });
-    await repository.record(context, assignment, action);
+    const recorded = await repository.record(context, assignment, action);
+    if (!recorded) return err({ code: 'forbidden' });
     return ok(true);
   }
 
@@ -83,13 +97,17 @@ export function createWorkspaceRoleOperations(authority: WorkspaceRoleAuthority 
   ): Promise<Result<readonly string[]>> {
     if (!isVerifiedUser(context)) return err({ code: 'forbidden' });
     if (!isEmptyInput(input)) return err({ code: 'invalid_input' });
-    if (
-      !authority || !(await authority.isLinkedEmployee(context, context.principal.id, transaction))
-      || !(await repository.isActive(context, context.principal.id))
-    ) return ok([]);
+    if (!authority) return ok([]);
+    if (await authority.isInitialAdministrator(context, transaction)) await repository.ensureInitialAdministrator(context);
+    if (!(await repository.isActive(context, context.principal.id))) return ok([]);
+    const administrator = await repository.isWorkspaceAdministrator(context, context.principal.id);
+    const linkedEmployee = await authority.isLinkedEmployee(context, context.principal.id, transaction);
+    if (!administrator && !linkedEmployee) return ok([]);
     const assignments = await repository.list(context, context.principal.id);
-    return ok([...new Set(assignments.flatMap(({ roleId }) => workspaceRolePermissions[roleId]))]);
+    return ok([...new Set(assignments.flatMap(({ roleId }) =>
+      roleId === 'workspace-admin' || linkedEmployee ? workspaceRolePermissions[roleId] : [],
+    ))]);
   }
 
-  return { change, list, resolveOwn };
+  return { change, list, resolveOwn, isWorkspaceAdministrator };
 }

@@ -110,14 +110,20 @@ Feature: Choose the widgets on my workspace dashboard
       Then on my next visit my only widget is still "My time off"
 
     @id-widget-013 @draft @needs-human-validation @category-supporting
-    Scenario: Keep an intentionally empty layout distinct from the default
+    Scenario: Apply a later workspace default to an empty dashboard
       Given my only widget is "My time off"
       And I can view "My work profile"
       When I remove "My time off"
       And an authorized editor adds "My work profile" to the default
       And I reopen my dashboard
-      Then my dashboard has no widgets
-      And I can choose "My work profile" from the available-widget list
+      Then I see "My work profile"
+      And "My time off" remains available to add
+
+    @id-widget-017 @draft @needs-human-validation @category-supporting
+    Scenario: Keep an empty dashboard after an unchanged default save
+      Given my personal layout is empty and the default contains only "My work profile"
+      When an authorized editor saves the unchanged default
+      Then my dashboard remains empty
 
   Rule: A member can reach widget choices even when no widgets are visible
 

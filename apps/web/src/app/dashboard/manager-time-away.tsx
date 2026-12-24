@@ -13,7 +13,7 @@ export async function ManagerTimeAway({ context, requestId }: {
   const selected = requestId && assigned.ok ? assigned.value.find((item) => item.id === requestId) : undefined;
 
   return (
-    <section className={workPanel} id="team-time-away" aria-labelledby="team-time-away-heading">
+    <section className={workPanel} id="dashboard-widget-team-time-off-review" aria-labelledby="team-time-away-heading">
       <h2 className={styles.cardTitle} id="team-time-away-heading">Assigned time-off requests</h2>
       {!assigned.ok ? <p role="alert">Wyatt could not load your assigned time-off requests.</p>
         : assigned.value.length === 0 ? <p>No time-off requests are awaiting your decision.</p>
@@ -22,7 +22,7 @@ export async function ManagerTimeAway({ context, requestId }: {
             {assigned.value.map((item) => (
               <li className={workItem} key={item.id}>
                 <Link className={styles.publicHomeLink} href={`/dashboard?${new URLSearchParams({ timeAway: item.id })}#time-away-details`}>
-                  Time off: {item.startDate} to {item.endDate}
+                  {item.employeeName ? `${item.employeeName} — ` : ""}Time off: {item.startDate} to {item.endDate}
                 </Link>
                 <span className={status}>Pending</span>
               </li>
@@ -35,6 +35,7 @@ export async function ManagerTimeAway({ context, requestId }: {
           <ManagerTimeAwayDecision key={requestId} requestId={requestId}>
             {selected && (
               <>
+                {selected.employeeName && <p>Employee: {selected.employeeName}</p>}
                 <p>Dates: {selected.startDate} to {selected.endDate}</p>
                 <p>Policy: {selected.policyReference}</p>
               </>

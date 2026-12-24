@@ -42,7 +42,7 @@ async function WorkspaceRolesContent({ searchParams }: { searchParams: Search })
       <main className={page.main}>
         <h1>Workspace roles unavailable</h1>
         <p>Wyatt could not verify access to role setup in this workspace.</p>
-        <Link href="/">Return to workspace</Link>
+        <Link href="/dashboard">Return to dashboard</Link>
       </main>
     );
   }
@@ -70,7 +70,7 @@ async function WorkspaceRolesContent({ searchParams }: { searchParams: Search })
 
         <section className={dashboard.workPanel} aria-labelledby="grant-role-heading">
           <h2 className={page.cardTitle} id="grant-role-heading">Grant a role</h2>
-          <p className={page.cardMeta} id="role-scope">Employees can work with their own time-off requests. HR reviewers can access assigned paperwork. Line managers can decide assigned time-off requests. Equipment reviewers can open assigned requests.</p>
+          <p className={page.cardMeta} id="role-scope">Workspace administrators can manage workspace roles and dashboard defaults. Employees can work with their own time-off requests. HR reviewers can access assigned paperwork. Line managers can decide assigned time-off requests. Equipment reviewers can open assigned requests. Keep at least one active workspace administrator.</p>
           <form className={styles.grantForm} action={grantRole}>
             <label className={styles.field}>
               Linked workforce account ID

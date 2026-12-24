@@ -93,4 +93,16 @@ export const onboardingMigrations = [
     version: '0023-contractor-document-reviews',
     sql: readFileSync(new URL('../migrations/0023-contractor-document-reviews.sql', import.meta.url), 'utf8'),
   },
+  {
+    version: '0024-contractor-document-task-names',
+    sql: readFileSync(new URL('../migrations/0024-contractor-document-task-names.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0025-employee-evidence-case-reference',
+    sql: readFileSync(new URL('../migrations/0025-employee-evidence-case-reference.sql', import.meta.url), 'utf8'),
+  },
+  {
+    version: '0026-contractor-reminder-confirmations',
+    sql: readFileSync(new URL('../migrations/0026-contractor-reminder-confirmations.sql', import.meta.url), 'utf8'),
+  },
 ] as const;

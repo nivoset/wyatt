@@ -1,6 +1,6 @@
 import { err, ok, type ExecutionContext } from '@wyatt/kernel';
 
-export type RequestEmployeeEvidenceInput = { employeePrincipalId: string; requirement: string };
+export type RequestEmployeeEvidenceInput = { employeePrincipalId: string; requirement: string; caseReference?: string };
 export type SubmitEmployeeEvidenceInput = { requestId: string; documentReference: string };
 export type ReviewEmployeeEvidenceInput = { requestId: string } & (
   | { outcome: 'complete' }
@@ -8,14 +8,17 @@ export type ReviewEmployeeEvidenceInput = { requestId: string } & (
 );
 export type EmployeeEvidenceReview = {
   requirement: string;
+  caseReference?: string;
+  employeeName?: string;
   documentReference: string | null;
   status: 'requested' | 'submitted' | 'complete' | 'needs_correction';
   reason: string | null;
 };
 
-export type AssignedEmployeeEvidence = Pick<EmployeeEvidenceReview, 'requirement' | 'status'> & {
+export type AssignedEmployeeEvidence = Pick<EmployeeEvidenceReview, 'requirement' | 'caseReference' | 'status'> & {
   readonly requestId: string;
   readonly employeePrincipalId: string;
+  readonly employeeName?: string;
 };
 
 export interface EmployeeEvidenceRepository {
@@ -44,8 +47,12 @@ export async function requestEmployeeEvidence(context: ExecutionContext, input: 
   const data = fields(input);
   const employeePrincipalId = text(data.employeePrincipalId, 200);
   const requirement = text(data.requirement, 200);
-  if (!employeePrincipalId || !requirement) return err({ code: 'invalid_input' });
-  const id = await repository.request(context, { employeePrincipalId, requirement });
+  const rawCaseReference = data.caseReference;
+  const caseReference = rawCaseReference === undefined
+    ? undefined
+    : typeof rawCaseReference === 'string' && !rawCaseReference.includes('\0') ? rawCaseReference.trim() : undefined;
+  if (!employeePrincipalId || !requirement || (rawCaseReference !== undefined && (!caseReference || caseReference.length > 80))) return err({ code: 'invalid_input' });
+  const id = await repository.request(context, { employeePrincipalId, requirement, ...(caseReference ? { caseReference } : {}) });
   return id ? ok(id) : err({ code: 'not_found' });
 }
 

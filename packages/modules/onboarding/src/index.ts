@@ -42,9 +42,14 @@ import { listOwnContractorOnboardings } from './application/list-own-contractor-
 import { PostgresContractorOnboardingRepository } from './infrastructure/postgres-contractor-onboarding-repository.ts';
 import { assignContractorDocumentReview, getOwnContractorDocumentReview, listOwnContractorDocumentReviews, ASSIGN_CONTRACTOR_DOCUMENT_REVIEW_PERMISSION } from './application/contractor-engagement-document-review.ts';
 import { PostgresContractorEngagementDocumentReviewRepository } from './infrastructure/postgres-contractor-engagement-document-review-repository.ts';
+import { CONTRACTOR_REMINDER_SEND_PERMISSION, confirmContractorReminder, listContractorReminderCandidates, prepareContractorReminder } from './application/contractor-reminder-preview.ts';
+import { PostgresContractorReminderPreviewRepository } from './infrastructure/postgres-contractor-reminder-preview-repository.ts';
 import type { ContractorOnboardingTask } from './contracts.ts';
 export { START_CONTRACTOR_ONBOARDING_PERMISSION };
 export { ASSIGN_CONTRACTOR_DOCUMENT_REVIEW_PERMISSION };
+export { CONTRACTOR_REMINDER_SEND_PERMISSION, CONTRACTOR_REMINDER_MESSAGE } from './application/contractor-reminder-preview.ts';
+export { confirmContractorReminder, listContractorReminderCandidates, prepareContractorReminder } from './application/contractor-reminder-preview.ts';
+export type { ContractorReminderCandidate, ContractorReminderConfirmedEvent, ContractorReminderOutbox, ContractorReminderPreview, ContractorReminderPreviewRepository } from './application/contractor-reminder-preview.ts';
 export type { AssignContractorDocumentReviewInput, ContractorDocumentReview } from './application/contractor-engagement-document-review.ts';
 export type { ContractorOnboarding, ContractorOnboardingRecord, ContractorOnboardingTask, OwnContractorOnboardingSummary, StartContractorOnboardingInput } from './contracts.ts';
 export { PREPARE_CONTRACTOR_ONBOARDING_PERMISSION, prepareContractorOnboarding };
@@ -210,6 +215,14 @@ export function createOnboardingModule(options: OnboardingModuleOptions) {
         listOwnContractorDocumentReviews(context, new PostgresContractorEngagementDocumentReviewRepository(uow.transaction as DatabaseTransaction)),
       getOwnContractorDocumentReview: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
         getOwnContractorDocumentReview(context, input, new PostgresContractorEngagementDocumentReviewRepository(uow.transaction as DatabaseTransaction)),
+      listContractorReminderCandidates: async (context: ExecutionContext, _input: unknown, uow: { readonly transaction: unknown }) =>
+        listContractorReminderCandidates(context, new PostgresContractorReminderPreviewRepository(uow.transaction as DatabaseTransaction)),
+      prepareContractorReminder: async (context: ExecutionContext, input: unknown, uow: { readonly transaction: unknown }) =>
+        prepareContractorReminder(context, input, new PostgresContractorReminderPreviewRepository(uow.transaction as DatabaseTransaction)),
+      confirmContractorReminder: async (context: ExecutionContext, input: unknown, uow: {
+        readonly transaction: unknown;
+        readonly outbox: (event: unknown) => Promise<void>;
+      }) => confirmContractorReminder(context, input, new PostgresContractorReminderPreviewRepository(uow.transaction as DatabaseTransaction), uow.outbox),
       issueContractorInvitation: async (context: ExecutionContext, input: unknown, uow: {
         readonly transaction: unknown;
         readonly outbox?: (event: unknown) => Promise<void>;

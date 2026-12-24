@@ -6,14 +6,37 @@ export interface AssignTimeAwayRequestDecisionInput {
   readonly approverPrincipalId: PrincipalId;
 }
 
+export interface ReassignTimeAwayRequestDecisionInput {
+  readonly requestId: string;
+  readonly currentApproverPrincipalId: PrincipalId;
+  readonly newApproverPrincipalId: PrincipalId;
+}
+
 export interface AssignedTimeAwayRequest extends TimeAwayRequest {
   readonly employeePrincipalId: PrincipalId;
+  readonly employeeName?: string;
 }
 
 export interface AssignedTimeAwayRepository {
   assign(context: ExecutionContext, input: AssignTimeAwayRequestDecisionInput): Promise<boolean>;
+  reassign(context: ExecutionContext, input: ReassignTimeAwayRequestDecisionInput): Promise<boolean>;
   listPending(context: ExecutionContext): Promise<readonly AssignedTimeAwayRequest[]>;
   decide(context: ExecutionContext, input: { requestId: string; decision: 'approved' | 'declined'; reason?: string }): Promise<boolean>;
+}
+
+export async function reassignTimeAwayRequestDecision(
+  context: ExecutionContext, input: unknown, repository: Pick<AssignedTimeAwayRepository, 'reassign'>,
+): Promise<Result<true>> {
+  if (context.principal.kind !== 'user' || !context.principal.permissions.includes('timekeeping.time_away.assignment.create')) return err({ code: 'forbidden' });
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return err({ code: 'invalid_input' });
+  const { requestId, currentApproverPrincipalId, newApproverPrincipalId } = input as Record<string, unknown>;
+  if (!isRequestId(requestId) || !isSafeText(currentApproverPrincipalId) || !isSafeText(newApproverPrincipalId) ||
+      currentApproverPrincipalId.trim() === newApproverPrincipalId.trim()) return err({ code: 'invalid_input' });
+  return await repository.reassign(context, {
+    requestId,
+    currentApproverPrincipalId: currentApproverPrincipalId.trim() as PrincipalId,
+    newApproverPrincipalId: newApproverPrincipalId.trim() as PrincipalId,
+  }) ? ok(true) : err({ code: 'conflict' });
 }
 
 function isRequestId(value: unknown): value is string {

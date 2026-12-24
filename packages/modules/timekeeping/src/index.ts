@@ -31,7 +31,12 @@ import {
   registerTimeAwayPolicy, submitTimeAwayRequest,
 } from './application/time-away-request.ts';
 import { PostgresTimeAwayRequestRepository } from './infrastructure/postgres-time-away-request-repository.ts';
-import { assignTimeAwayRequestDecision, decideAssignedTimeAwayRequest, listAssignedPendingTimeAwayRequests } from './application/assigned-time-away.ts';
+import {
+  assignTimeAwayRequestDecision,
+  reassignTimeAwayRequestDecision,
+  decideAssignedTimeAwayRequest,
+  listAssignedPendingTimeAwayRequests,
+} from './application/assigned-time-away.ts';
 import { PostgresAssignedTimeAwayRepository } from './infrastructure/postgres-assigned-time-away-repository.ts';
 
 import { getOwnHolidayCalendar, recordPublicHoliday } from './application/holiday-calendar.ts';
@@ -81,7 +86,11 @@ export type {
   TimeRecordExceptionNextAction,
   TimeRecordExceptionNote,
 } from './contracts.js';
-export type { AssignTimeAwayRequestDecisionInput, AssignedTimeAwayRequest } from './application/assigned-time-away.js';
+export type {
+  AssignTimeAwayRequestDecisionInput,
+  ReassignTimeAwayRequestDecisionInput,
+  AssignedTimeAwayRequest,
+} from './application/assigned-time-away.js';
 
 export function createTimekeepingModule() {
   return {
@@ -142,6 +151,8 @@ export function createTimekeepingModule() {
         decideTimeAwayRequest(context, input, new PostgresTimeAwayRequestRepository(uow.transaction as DatabaseTransaction)),
       assignTimeAwayRequestDecision: async (context: Parameters<typeof assignTimeAwayRequestDecision>[0], input: unknown, uow: { readonly transaction: unknown }) =>
         assignTimeAwayRequestDecision(context, input, new PostgresAssignedTimeAwayRepository(uow.transaction as DatabaseTransaction)),
+      reassignTimeAwayRequestDecision: async (context: Parameters<typeof reassignTimeAwayRequestDecision>[0], input: unknown, uow: { readonly transaction: unknown }) =>
+        reassignTimeAwayRequestDecision(context, input, new PostgresAssignedTimeAwayRepository(uow.transaction as DatabaseTransaction)),
       listAssignedPendingTimeAwayRequests: async (context: Parameters<typeof listAssignedPendingTimeAwayRequests>[0], _input: unknown, uow: { readonly transaction: unknown }) =>
         listAssignedPendingTimeAwayRequests(context, new PostgresAssignedTimeAwayRepository(uow.transaction as DatabaseTransaction)),
       decideAssignedTimeAwayRequest: async (context: Parameters<typeof decideAssignedTimeAwayRequest>[0], input: unknown, uow: { readonly transaction: unknown }) =>

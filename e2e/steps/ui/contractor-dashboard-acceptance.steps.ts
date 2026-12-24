@@ -7,7 +7,7 @@ Given("I am signed in as a contractor with an active onboarding engagement at {s
   expect(workspaceName).toBe("Harbor Works");
   await authScenario.useMatchingVerifiedEmail();
   await authScenario.signUpWithProvider("development-github");
-  const response = await page.request.get("/api/auth/get-session");
+  const response = await page.request.get(new URL("/api/auth/get-session", page.url()).toString());
   expect(response.ok()).toBe(true);
   const session = await response.json() as { user?: { id?: string; email?: string; emailVerified?: boolean } };
   expect(session.user).toMatchObject({ id: expect.any(String), email: expect.any(String), emailVerified: true });

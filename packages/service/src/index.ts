@@ -49,13 +49,13 @@ import type { RecordContractorStartChangeInput, ReportContractorStartChangeInput
 import type { ContractorCommercialTermsSubject, ContractorCommercialTermsReadiness, RecordContractorCommercialTermsInput } from '@wyatt/finance';
 import { randomUUID } from 'node:crypto';
 import type { ExecutionContext, OrganizationId, Principal, Result } from '@wyatt/kernel';
-import { type ContractorEngagementAccessReview, type SubmitContractorEngagementAccessReviewInput, type ApproveContractorEngagementScopeInput, type ContractorEngagementAccessRequest, type RequestContractorEngagementAccessInput, CONTRACTOR_MEMBERSHIP_GRANT_PERMISSION, createAccessModule, type ReceiveWorkplaceDeviceInput, type WorkplaceDeviceReturnStatus, type WorkplaceDeviceInventory, type RegisterWorkplaceDeviceInput, type AssessWorkplaceDeviceIncidentInput, type WorkplaceDeviceIncident, type WorkplaceDeviceIncidentStatus, type CreateSharedAccountGroupInput, type RemoveSharedAccountGroupMemberInput, type SharedAccountGroupCreated, type SharedAccountGroupDeparture, type SoftwareAccessSeparationReview, type RecordWorkerAccessSeparationInput, type ProcessWorkerAccessSeparationInput, type WorkerAccessRemoval, type WorkerAccessRemovalInventory, type RecordApprovedMoverAccessChangeInput, type MoverAccessReconciliation, type RequestOwnMoverAccessInput, type CurrentRoleAccessDecision, type ReviewJoinerProvisioningFailureInput, type AuthorizeJoinerStartInput, type RequestJoinerAccessInput, type JoinerAccessRequest } from '@wyatt/access';
+import { type ContractorEngagementAccessReview, type SubmitContractorEngagementAccessReviewInput, type ApproveContractorEngagementScopeInput, type ContractorEngagementAccessRequest, type RequestContractorEngagementAccessInput, CONTRACTOR_MEMBERSHIP_GRANT_PERMISSION, createAccessModule, type ReceiveWorkplaceDeviceInput, type WorkplaceDeviceReturnStatus, type WorkplaceDeviceInventory, type RegisterWorkplaceDeviceInput, type AssessWorkplaceDeviceIncidentInput, type WorkplaceDeviceIncident, type WorkplaceDeviceIncidentStatus, type CreateSharedAccountGroupInput, type RemoveSharedAccountGroupMemberInput, type SharedAccountGroupCreated, type SharedAccountGroupDeparture, type SoftwareAccessSeparationReview, type RecordWorkerAccessSeparationInput, type ProcessWorkerAccessSeparationInput, type WorkerAccessRemoval, type WorkerAccessRemovalInventory, type RecordApprovedMoverAccessChangeInput, type MoverAccessReconciliation, type RequestOwnMoverAccessInput, type CurrentRoleAccessDecision, type ReviewJoinerProvisioningFailureInput, type AuthorizeJoinerStartInput, type RequestJoinerAccessInput, type JoinerAccessRequest, type DashboardLayout } from '@wyatt/access';
 import type { ContractorMembership, RecordContractorMembershipFromInvitationInput, WorkspaceRoleAssignment, WorkspaceRoleId } from '@wyatt/access/contracts';
 import { withOrganization, type Database, type DatabaseTransaction } from '@wyatt/db';
 import { createOrganizationModule } from '@wyatt/organization';
 import type { ConfigureContractorInvitationExpiryInput, ContractorInvitationExpiry, CreateWorkspaceInput, Workspace } from '@wyatt/organization/contracts';
 import { createOnboardingModule, type EmployeeOnboardingInstructions, type ConfigureOnboardingTriggerInput, type OnboardingTriggerOversight, type OnboardingTriggerConditionInput, type SuspendOnboardingTriggerInput, type EvaluateOnboardingTriggerInput, type OnboardingTriggerMatch, type ConfigureStartDateReminderInput, type StartDateReminderDraft, type EmployeeOnboardingStatusReport, type EmployeeOnboardingReminder, type SendEmployeeOnboardingReminderInput, type RecordEmployeeOnboardingProgressInput, type EmployeeOnboardingProgress, type EmployeeOnboardingFulfillment, type SubmitEmployeeOnboardingFulfillmentInput, type ApproveEmployeeOnboardingStartChangeInput, type EmployeeOnboardingStartChange, type PrepareEmployeeOnboardingInput } from '@wyatt/onboarding';
-import type { ContractorOnboardingPreparation, ContractingBusinessIdentity, IssueContractorInvitationInput, ContractorInvitation, ContractorInvitationRedemption, RecordContractingBusinessIdentityInput, WorkspaceAdministratorReader, ContractorInvitationExpiryReader, WorkspaceProfileReader, EmployeeI9ReviewStatus, GetEmployeeI9ReviewInput, RecordEmployeeI9ReviewInput, RecordEmployeeI9ReviewOutput, ContractorOnboarding, OwnContractorOnboardingSummary, StartContractorOnboardingInput, AssignContractorDocumentReviewInput, ContractorDocumentReview } from '@wyatt/onboarding';
+import type { ContractorOnboardingPreparation, ContractingBusinessIdentity, IssueContractorInvitationInput, ContractorInvitation, ContractorInvitationRedemption, RecordContractingBusinessIdentityInput, WorkspaceAdministratorReader, ContractorInvitationExpiryReader, WorkspaceProfileReader, EmployeeI9ReviewStatus, GetEmployeeI9ReviewInput, RecordEmployeeI9ReviewInput, RecordEmployeeI9ReviewOutput, ContractorOnboarding, OwnContractorOnboardingSummary, StartContractorOnboardingInput, AssignContractorDocumentReviewInput, ContractorDocumentReview, ContractorReminderCandidate, ContractorReminderPreview } from '@wyatt/onboarding';
 import { createRecruitingModule, RECRUITING_RECORD_PURGE_PERMISSION, RECRUITING_RETENTION_PURGE_JOB_NAME } from '@wyatt/recruiting';
 import type { AccommodationAssignment, AccommodationAssignmentInput, AccommodationRequest, AccommodationRequestInput, ApprovedRequisitionInput, AssessmentDecision, AssessmentDecisionInput, CandidateApplication, CandidateApplicationWithdrawal, CandidateOffer, CreateOfferTermsInput, GetOfferResponseStatusInput, OfferResponseStatus, OfferTerms, PublicationInput, PublishedVacancy, RecordSelectionDecisionInput, Requisition, RequisitionRequest, RequisitionRequestInput, RespondToOfferInput, ReviewCandidateOfferInput, SelectionDecision, SendOfferInput, ShortlistDecision, ShortlistDecisionInput, SubmitCandidateApplicationInput, WithdrawCandidateApplicationInput, RecruitingLegalHold, RecruitingRecordPurgeResult, RecruitingRecordType } from '@wyatt/recruiting';
 import { createApprovalRequestForSubject, createWorkflowModule, getApprovalGate } from '@wyatt/workflow';
@@ -152,6 +152,7 @@ import type {
   SubmitTimeAwayRequestInput,
   DecideTimeAwayRequestInput,
   AssignTimeAwayRequestDecisionInput,
+  ReassignTimeAwayRequestDecisionInput,
   AssignedTimeAwayRequest,
   TimeAwayRequest,
   OwnWorkedShiftCorrection,
@@ -435,6 +436,9 @@ export interface WyattApplication extends Wyatt {
       assignContractorDocumentReview: PublicOperation<ContractorDocumentReview, AssignContractorDocumentReviewInput>;
       listOwnContractorDocumentReviews: PublicOperation<readonly ContractorDocumentReview[], Record<string, never>>;
       getOwnContractorDocumentReview: PublicOperation<ContractorDocumentReview, { readonly reviewId: string }>;
+      listContractorReminderCandidates: PublicOperation<readonly ContractorReminderCandidate[], Record<string, never>>;
+      prepareContractorReminder: PublicOperation<ContractorReminderPreview, { readonly contractorPrincipalId: string }>;
+      confirmContractorReminder: PublicOperation<{ readonly queued: true; readonly duplicate: boolean }, { readonly contractorPrincipalId: string; readonly confirmationId: string }>;
       submitOwnEmployeeI9SectionOne: PublicOperation<EmployeeI9SectionOneReceipt, SubmitEmployeeI9SectionOneInput>;
       getOwnEmployeeI9SectionOne: PublicOperation<EmployeeI9SectionOneReceipt, Record<string, never>>;
       recordFormI9Review: PublicOperation<RecordEmployeeI9ReviewOutput, RecordEmployeeI9ReviewInput>;
@@ -444,6 +448,9 @@ export interface WyattApplication extends Wyatt {
       grantWorkspaceRole: PublicOperation<true, { readonly targetPrincipalId: string; readonly roleId: WorkspaceRoleId }>;
       revokeWorkspaceRole: PublicOperation<true, { readonly targetPrincipalId: string; readonly roleId: WorkspaceRoleId }>;
       getOwnWorkspacePermissions: PublicOperation<readonly string[], Record<string, never>>;
+      getMyDashboardLayout: PublicOperation<DashboardLayout, Record<string, never>>;
+      saveMyDashboardLayout: PublicOperation<true, { readonly widgetIds: readonly string[] }>;
+      setWorkspaceDashboardDefault: PublicOperation<true, { readonly widgetIds: readonly string[] }>;
       listWorkspaceRoleAssignments: PublicOperation<readonly WorkspaceRoleAssignment[], Record<string, never>>;
       getContractorMembership: PublicOperation<ContractorMembership>;
       confirmOwnWorkplaceDeviceReceipt: PublicOperation<true, { readonly assetReference: string }>;
@@ -911,6 +918,7 @@ export interface WyattApplication extends Wyatt {
       getOwnSchedule: PublicOperation<OwnSchedule, ReviewOwnScheduleInput>;
       decideTimeAwayRequest: PublicOperation<true, DecideTimeAwayRequestInput>;
       assignTimeAwayRequestDecision: PublicOperation<true, AssignTimeAwayRequestDecisionInput>;
+      reassignTimeAwayRequestDecision: PublicOperation<true, ReassignTimeAwayRequestDecisionInput>;
       listAssignedPendingTimeAwayRequests: PublicOperation<readonly AssignedTimeAwayRequest[], Record<string, never>>;
       decideAssignedTimeAwayRequest: PublicOperation<true, DecideTimeAwayRequestInput>;
       recordPublicHoliday: PublicOperation<true, RecordPublicHolidayInput>;

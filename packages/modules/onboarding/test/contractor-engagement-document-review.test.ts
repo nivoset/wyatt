@@ -23,7 +23,7 @@ const other: ExecutionContext = { ...contractor, principal: { id: otherId, kind:
 const administrator: ExecutionContext = { ...contractor, principal: { id: 'admin' as ExecutionContext['principal']['id'], kind: 'user', permissions: ['onboarding.contractor.document_review.assign'] } };
 
 function makeReview(id = reviewId, principalId = contractorId): ContractorDocumentReview {
-  return { id, onboardingId, engagementId, contractorPrincipalId: principalId, documentIds: [documentId], instructions: 'Review the assigned engagement documents.', status: 'outstanding' };
+  return { id, onboardingId, engagementId, taskName: 'Review engagement documents', contractorPrincipalId: principalId, documentIds: [documentId], instructions: 'Review the assigned engagement documents.', status: 'outstanding' };
 }
 
 class MemoryRepository implements ContractorDocumentReviewRepository {
@@ -39,7 +39,7 @@ class MemoryRepository implements ContractorDocumentReviewRepository {
 
 test('only a permitted administrator can assign a linked contractor document review', async () => {
   const repository = new MemoryRepository();
-  const input = { onboardingId, engagementId, documentIds: [documentId], instructions: 'Review the assigned engagement documents.' };
+  const input = { onboardingId, engagementId, taskName: 'Review engagement documents', documentIds: [documentId], instructions: 'Review the assigned engagement documents.' };
   assert.deepEqual(await assignContractorDocumentReview(contractor, input, repository), { ok: false, error: { code: 'forbidden' } });
   assert.equal(repository.records.length, 1);
   const assigned = await assignContractorDocumentReview(administrator, input, repository);

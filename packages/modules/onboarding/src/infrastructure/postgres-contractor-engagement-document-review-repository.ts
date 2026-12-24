@@ -7,6 +7,7 @@ type ReviewRow = {
   id: string;
   onboardingId: string;
   engagementId: string;
+  taskName: string;
   contractorPrincipalId: PrincipalId;
   documentIds: string[];
   instructions: string;
@@ -23,16 +24,16 @@ export class PostgresContractorEngagementDocumentReviewRepository implements Con
     const result = await this.transaction.execute<ReviewRow>(sql`
       WITH assigned AS (
         INSERT INTO onboarding.contractor_document_reviews (
-          organization_id, id, contractor_onboarding_id, engagement_id, document_ids, instructions, assigned_by
+          organization_id, id, contractor_onboarding_id, engagement_id, task_name, document_ids, instructions, assigned_by
         )
-        SELECT onboarding.organization_id, gen_random_uuid(), onboarding.id, ${input.engagementId}::uuid,
+        SELECT onboarding.organization_id, gen_random_uuid(), onboarding.id, ${input.engagementId}::uuid, ${input.taskName},
           ARRAY[${documentIds}], ${input.instructions}, ${context.principal.id}
         FROM onboarding.contractor_onboardings onboarding
         WHERE onboarding.organization_id = ${context.organizationId}::uuid
           AND onboarding.id = ${input.onboardingId}::uuid
-        RETURNING id, organization_id, contractor_onboarding_id, engagement_id, document_ids, instructions
+        RETURNING id, organization_id, contractor_onboarding_id, engagement_id, task_name, document_ids, instructions
       )
-      SELECT assigned.id, assigned.contractor_onboarding_id AS "onboardingId", assigned.engagement_id AS "engagementId",
+      SELECT assigned.id, assigned.contractor_onboarding_id AS "onboardingId", assigned.engagement_id AS "engagementId", assigned.task_name AS "taskName",
         onboarding.contractor_principal_id AS "contractorPrincipalId", assigned.document_ids AS "documentIds", assigned.instructions
       FROM assigned
       JOIN onboarding.contractor_onboardings onboarding
@@ -44,7 +45,7 @@ export class PostgresContractorEngagementDocumentReviewRepository implements Con
 
   async listOwn(context: ExecutionContext) {
     const result = await this.transaction.execute<ReviewRow>(sql`
-      SELECT review.id, review.contractor_onboarding_id AS "onboardingId", review.engagement_id AS "engagementId",
+      SELECT review.id, review.contractor_onboarding_id AS "onboardingId", review.engagement_id AS "engagementId", review.task_name AS "taskName",
         onboarding.contractor_principal_id AS "contractorPrincipalId", review.document_ids AS "documentIds", review.instructions
       FROM onboarding.contractor_document_reviews review
       JOIN onboarding.contractor_onboardings onboarding
@@ -58,7 +59,7 @@ export class PostgresContractorEngagementDocumentReviewRepository implements Con
 
   async findOwn(context: ExecutionContext, reviewId: string) {
     const result = await this.transaction.execute<ReviewRow>(sql`
-      SELECT review.id, review.contractor_onboarding_id AS "onboardingId", review.engagement_id AS "engagementId",
+      SELECT review.id, review.contractor_onboarding_id AS "onboardingId", review.engagement_id AS "engagementId", review.task_name AS "taskName",
         onboarding.contractor_principal_id AS "contractorPrincipalId", review.document_ids AS "documentIds", review.instructions
       FROM onboarding.contractor_document_reviews review
       JOIN onboarding.contractor_onboardings onboarding
