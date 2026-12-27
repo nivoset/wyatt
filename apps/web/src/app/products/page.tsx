@@ -1,5 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getVerifiedWorkspaceDashboardContext } from "@/server/workspace-dashboard-context";
 import { WorkspaceNavigation } from "../workspace-frame";
 import * as frameStyles from "../workspace-frame.css";
 import * as s from "./products.css";
@@ -99,6 +103,17 @@ const competitors = [
 ] as const;
 
 export default function ProductsPage() {
+  return (
+    <Suspense fallback={<main aria-busy="true">Loading Wyatt…</main>}>
+      <ProductsPageContent />
+    </Suspense>
+  );
+}
+
+async function ProductsPageContent() {
+  const requestHeaders = await headers();
+  if (await getVerifiedWorkspaceDashboardContext(requestHeaders)) redirect("/dashboard");
+
   return (
     <div className={frameStyles.shell}>
       <a className={s.skipLink} href="#products-main">Skip to main content</a>

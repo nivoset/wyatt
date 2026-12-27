@@ -61,26 +61,26 @@ Feature: Reach my work and return to it without changing workspace
     Background:
       Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
 
-    @id-nav-013 @draft @needs-human-validation @category-supporting
-    Scenario: Return to my dashboard from the public home page
-      When I open the root page on a public host
+    @id-nav-013 @category-supporting
+    Scenario: Return to my dashboard from the workspace home page
+      When I open the root page in my workspace
       Then I reach my dashboard in "Harbor Works" without signing in again
       And I do not see prospect marketing
 
-    @id-nav-014 @draft @needs-human-validation @category-supporting
-    Scenario: Return to my dashboard from the products page
-      When I open the products page
+    @id-nav-014 @category-supporting
+    Scenario: Return to my dashboard from the workspace products page
+      When I open the products page in my workspace
       Then I reach my dashboard in "Harbor Works" without signing in again
       And I do not see prospect marketing
 
-    @id-nav-015 @draft @needs-human-validation @category-supporting
+    @id-nav-015 @category-supporting
     Scenario: Keep the internal tracking catalog unavailable to customers
-      When I open the tracking page
+      When I open the tracking page in my workspace
       Then I do not see the internal tracking catalog
 
   Rule: Only members authorized to manage roles in the current workspace can view or change assignments
 
-    @id-nav-007 @draft @needs-human-validation @category-supporting
+    @id-nav-007 @category-supporting
     Scenario: Deny a direct visit to workspace roles by a non-administrator
       Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
       And "Harbor Works" has active role assignments
@@ -88,7 +88,7 @@ Feature: Reach my work and return to it without changing workspace
       Then I see that workspace roles are unavailable to me
       And I see no linked account details, role assignments, grant form or revoke controls
 
-    @id-nav-008 @draft @needs-human-validation @category-supporting
+    @id-nav-008 @category-supporting
     Scenario: Reject an unauthorized role grant even when submitted directly
       Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
       And the linked employee "Sam Rivera" has no equipment reviewer role in "Harbor Works"
@@ -96,7 +96,7 @@ Feature: Reach my work and return to it without changing workspace
       Then the role change is denied without disclosing any assignments
       And an authorized administrator still sees no equipment reviewer grant for "Sam Rivera"
 
-    @id-nav-009 @draft @needs-human-validation @category-supporting
+    @id-nav-009 @category-supporting
     Scenario: Reject an unauthorized role revocation even when submitted directly
       Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
       And the linked employee "Sam Rivera" holds the equipment reviewer role in "Harbor Works"
@@ -104,7 +104,7 @@ Feature: Reach my work and return to it without changing workspace
       Then the role change is denied without disclosing any assignments
       And an authorized administrator still sees the active equipment reviewer grant for "Sam Rivera"
 
-    @id-nav-010 @draft @needs-human-validation @category-supporting
+    @id-nav-010 @category-supporting
     Scenario: Recheck authority when submitting a role change from an open panel
       Given I have opened workspace roles with permission to manage "Harbor Works"
       And I have selected an active equipment reviewer grant for "Sam Rivera" to revoke

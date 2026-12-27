@@ -10,7 +10,9 @@ const requireFromBdd = createRequire(require.resolve('playwright-bdd'));
 const { CucumberExpression, ParameterTypeRegistry } = requireFromBdd('@cucumber/cucumber-expressions');
 
 const placeholderFiles = [
-  'e2e/steps/service/needs-implementation.steps.ts',
+  ...readdirSync('e2e/steps/service', { recursive: true })
+    .filter(file => file.endsWith('.steps.ts'))
+    .map(file => path.join('e2e/steps/service', file)),
   'e2e/steps/ui/pages.needs-implementation.steps.ts',
 ];
 const registry = new ParameterTypeRegistry();
