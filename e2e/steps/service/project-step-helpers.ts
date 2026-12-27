@@ -5,6 +5,7 @@ export const projectTaskOwnerRole = 'support specialist';
 export const projectTaskStartDate = '2026-03-02';
 export const projectTaskEndDate = '2026-03-03';
 export const projectPlanApprovalAction = 'projects.plan.approve';
+export const projectPlanDecidedAt = new Date('2026-01-21T00:00:00Z');
 export const projectAssetName = 'Portable network tester';
 export const projectAssetIntendedUse = 'Verify the support desk network';
 export const projectAssetReviewDate = '2026-01-29';

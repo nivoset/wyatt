@@ -2,6 +2,7 @@ import { expect } from '@playwright/test';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
 
 export const declarationForReviewer = 'Declared dependent relationship; supporting start date is still being confirmed.';
+export const evidenceFollowup = 'Provide the relationship start date to complete the declaration.';
 
 export async function prepareAuthorizedBenefitDeduction(workforceScenario: WorkforceScenario) {
   await workforceScenario.prepareOwnEmployeeProfile();

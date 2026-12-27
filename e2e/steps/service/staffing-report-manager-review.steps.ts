@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-import { accounts, purpose, reportAccounts, type Accounts } from './staffing-report-step-helpers';
+import { accounts, aggregateReportId, aggregateReports, purpose, reportAccounts, type Accounts } from './staffing-report-step-helpers';
 
 const managerReports = new WeakMap<WorkforceScenario, Awaited<ReturnType<Accounts['workforce']['getOwnTeamPlanningReport']>>>();
 

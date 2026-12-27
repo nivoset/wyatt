@@ -3,10 +3,9 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-import { projectPlanApprovalAction as action } from './project-step-helpers';
+import { projectPlanApprovalAction as action, projectPlanDecidedAt as decidedAt } from './project-step-helpers';
 import { projectPlanScope as scope } from './project-step-helpers';
 
-const decidedAt = new Date('2026-01-21T00:00:00Z');
 const plans = new WeakMap<ProjectsScenario, Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
   planId: string;
   costEstimate?: { amountMinor: number; currency: string };
