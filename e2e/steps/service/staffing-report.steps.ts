@@ -3,16 +3,9 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
 import { Given, When, Then } from '../../support/fixtures';
+import { accounts, purpose, reportAccounts, type Accounts } from './staffing-report-step-helpers';
 
-const accounts = new WeakMap<WorkforceScenario, Accounts & { analyst: ExecutionContext }>();
 const reports = new WeakMap<WorkforceScenario, Awaited<ReturnType<Accounts['workforce']['prepareStaffingReport']>>>();
-const purpose = 'staffing_inventory' as const;
-
-function reportAccounts(scenario: WorkforceScenario) {
-  const fixture = accounts.get(scenario);
-  if (!fixture) throw new Error('Expected staffing report accounts and source records');
-  return fixture;
-}
 
 Given('a people analyst prepares a workforce report for a defined staffing question', async ({ workforceScenario }) => {
   const fixture = await workforceScenario.prepareStaffingReportAccounts();

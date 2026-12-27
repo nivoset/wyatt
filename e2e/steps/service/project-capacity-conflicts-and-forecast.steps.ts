@@ -3,22 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-
-const incompleteAcceptance = new WeakMap<ProjectsScenario, {
-  projects: Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>['projects'];
-  planId: string;
-  customer: ExecutionContext;
-  lead: ExecutionContext;
-  decisionTime: Date;
-}>();
-const unmetCriterion = 'The delivered guide does not include the required escalation contacts';
-const onboardingUnmetCriterion = 'The onboarding checklist does not include the required escalation contacts';
-
-function incompleteAcceptanceFor(scenario: ProjectsScenario) {
-  const state = incompleteAcceptance.get(scenario);
-  if (!state) throw new Error('Expected a delivered project result with an unmet criterion');
-  return state;
-}
+import { projectResourceConflicts, projectTaskReforecast, projectTaskReforecastFor } from './project-step-helpers';
 
 Given('a team member is already committed beyond their recorded capacity for the same period', async ({ projectsScenario }) => {
   const actors = await projectsScenario.prepareAccounts();
@@ -106,27 +91,6 @@ Then('the project lead can leave the assignment pending or seek an authorized re
     ok: true, value: { taskId: state.secondTaskId, assignedMemberPrincipalId: null },
   });
 });
-type ProjectTaskReforecastState = Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
-  planId: string;
-  taskId: string;
-  approvalTime: Date;
-  ownerRole: string;
-  taskOwner: ExecutionContext;
-  originalEndDate: string;
-  forecastCompletionDate: string;
-  linkedMilestoneDate: string;
-  unrelatedMilestoneDate: string;
-  unlinkedTaskId: string;
-};
-
-const projectTaskReforecast = new WeakMap<ProjectsScenario, ProjectTaskReforecastState>();
-
-function projectTaskReforecastFor(scenario: ProjectsScenario) {
-  const state = projectTaskReforecast.get(scenario);
-  if (!state) throw new Error('Expected an approved plan with a delayed project task');
-  return state;
-}
-
 
 Given('a task owner reports that a dependency delay changes the forecast completion date', async ({ projectsScenario }) => {
   const actors = await projectsScenario.prepareAccounts();

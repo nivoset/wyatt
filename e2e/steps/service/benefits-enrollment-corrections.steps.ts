@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
+import { prepareAuthorizedBenefitDeduction } from './benefits-enrollment-step-helpers';
 
 const missingElectionInformation = 'Provide the dependent relationship start date required by section 6.';
 
@@ -130,19 +131,6 @@ Given('payroll receives an authorized benefit deduction instruction with an effe
   await prepareAuthorizedBenefitDeduction(workforceScenario);
 });
 
-async function prepareAuthorizedBenefitDeduction(workforceScenario: WorkforceScenario) {
-  await workforceScenario.prepareOwnEmployeeProfile();
-  const offer = await workforceScenario.publishOwnEmployeeEnrollment(true, false, false);
-  if (!offer.ok) throw new Error('Expected a benefit offer');
-  workforceScenario.employeeEnrollmentId = offer.value;
-  const election = await workforceScenario.submitOwnEmployeeEnrollmentElection('individual');
-  if (!election.ok) throw new Error('Expected a recorded benefit election');
-  workforceScenario.employeeElectionId = election.value.electionId;
-  expect(await workforceScenario.authorizeBenefitDeduction(false)).toEqual({ ok: false, error: { code: 'forbidden' } });
-  const instruction = await workforceScenario.authorizeBenefitDeduction();
-  if (!instruction.ok) throw new Error('Expected an authorized benefit deduction');
-  workforceScenario.benefitDeductionInstructionId = instruction.value;
-}
 
 When('payroll applies the approved instruction to the applicable pay period', async ({ workforceScenario }) => {
   expect(await workforceScenario.applyBenefitDeduction(0, false)).toEqual({ ok: false, error: { code: 'forbidden' } });

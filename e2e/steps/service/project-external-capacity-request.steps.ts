@@ -3,22 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-
-const incompleteAcceptance = new WeakMap<ProjectsScenario, {
-  projects: Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>['projects'];
-  planId: string;
-  customer: ExecutionContext;
-  lead: ExecutionContext;
-  decisionTime: Date;
-}>();
-const unmetCriterion = 'The delivered guide does not include the required escalation contacts';
-const onboardingUnmetCriterion = 'The onboarding checklist does not include the required escalation contacts';
-
-function incompleteAcceptanceFor(scenario: ProjectsScenario) {
-  const state = incompleteAcceptance.get(scenario);
-  if (!state) throw new Error('Expected a delivered project result with an unmet criterion');
-  return state;
-}
+import { projectTaskOwnerRole, projectTaskStartDate, projectTaskEndDate } from './project-step-helpers';
 
 Given('a project requires specialist work', async ({ projectsScenario }) => {
   const actors = await projectsScenario.prepareAccounts();

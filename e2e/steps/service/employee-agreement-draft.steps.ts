@@ -2,12 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
+import { draftTerms } from './employee-agreement-step-helpers';
 
-const draftTerms = {
-  proposedRole: 'Inventory coordinator',
-  workLocation: 'South office',
-  proposedTerms: 'Proposed schedule of 35 hours per week, with responsibilities listed in the role description.',
-};
 
 Given('a people operations administrator needs an employee agreement for a stated work location', async ({ workforceScenario }) => {
   await workforceScenario.prepareOwnEmployeeProfile();

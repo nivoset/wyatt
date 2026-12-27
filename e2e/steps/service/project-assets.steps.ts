@@ -4,6 +4,7 @@ import type { ExecutionContext, Result } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import type { BusinessNeedRequest } from '@wyatt/procurement';
+import { projectAssetName as name, projectAssetIntendedUse as intendedUse, projectAssetReviewDate as reviewDate } from './project-step-helpers';
 
 const assets = new WeakMap<ProjectsScenario, {
   projects: Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>['projects'];
@@ -12,9 +13,6 @@ const assets = new WeakMap<ProjectsScenario, {
   planId: string;
   assetId: string;
 }>();
-const name = 'Portable network tester';
-const intendedUse = 'Verify the support desk network';
-const reviewDate = '2026-01-29';
 
 function assetFor(scenario: ProjectsScenario) {
   const asset = assets.get(scenario);

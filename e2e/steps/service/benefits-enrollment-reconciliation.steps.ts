@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
+import { declarationForReviewer, prepareAuthorizedBenefitDeduction } from './benefits-enrollment-step-helpers';
 
 Given('a deduction instruction is missing authorization or conflicts with its effective date', async ({ workforceScenario }) => {
   await prepareAuthorizedBenefitDeduction(workforceScenario);
@@ -116,7 +117,6 @@ Then('it distinguishes plan rules from employer workflow instructions', async ({
   });
 });
 
-const declarationForReviewer = 'Declared dependent relationship; supporting start date is still being confirmed.';
 const evidenceFollowup = 'Provide the relationship start date to complete the declaration.';
 
 Given('a dependent coverage election requires plan eligibility evidence', async ({ workforceScenario }) => {

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
+import { prepareRequestedEmployeeSignature, signatureName } from './employee-agreement-step-helpers';
 
 const gbEmploymentFacts = {
   jurisdiction: 'great_britain', coverageConfirmed: true, employmentStartsOn: '2027-01-04',

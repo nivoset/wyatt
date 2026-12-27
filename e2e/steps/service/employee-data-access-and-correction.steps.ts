@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from "@playwright/test";
 import { Given, When, Then } from "../../support/fixtures";
+import { requestedEmployeeInformation } from './employee-data-access-step-helpers';
 
 Given('an employee cannot see a personal-data item they believe the organization holds', async ({ workforceScenario }) => {
   await workforceScenario.prepareOwnEmployeeProfile();

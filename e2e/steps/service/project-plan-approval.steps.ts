@@ -3,8 +3,8 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
+import { projectPlanApprovalAction as action } from './project-step-helpers';
 
-const action = 'projects.plan.approve';
 const decidedAt = new Date('2026-01-21T00:00:00Z');
 const scope = {
   outcome: 'Open the new customer support desk',

@@ -3,6 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
+import { projectPlanApprovalAction as action } from './project-step-helpers';
 const milestoneReviews = new WeakMap<ProjectsScenario, {
   planId: string;
   lead: ExecutionContext;

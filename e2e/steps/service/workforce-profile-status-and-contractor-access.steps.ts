@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from "@playwright/test";
 import { Given, When, Then } from "../../support/fixtures";
+import { requestedEmployeeInformation } from './employee-data-access-step-helpers';
 
 Then("the current assignment remains visible until that effective date; authorized reviewers can see the approved future change.", async ({ workforceScenario }) => {
   expect(await workforceScenario.currentEmployeeProfile()).toMatchObject({
@@ -234,5 +235,3 @@ Then("the other person's profile information is not disclosed; an unavailable me
   expect(await workforceScenario.reviewContractorProfile(workforceScenario.otherContractorProfileId)).toEqual(unavailable);
   expect(await workforceScenario.reviewContractorProfile(randomUUID())).toEqual(unavailable);
 });
-
-const requestedEmployeeInformation = 'The identifier used for my reporting manager';
