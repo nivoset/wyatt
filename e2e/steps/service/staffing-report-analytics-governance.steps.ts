@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-import { accounts, aggregateReportId, aggregateReports, reportAccounts, type Accounts } from './staffing-report-step-helpers';
+import { accounts, aggregatePresentations, aggregateReportId, aggregateReports, reportAccounts, type Accounts } from './staffing-report-step-helpers';
 
 const sourceDisputes = new WeakMap<WorkforceScenario, {
   profileId: string;
