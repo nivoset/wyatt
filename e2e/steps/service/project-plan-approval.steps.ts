@@ -4,15 +4,9 @@ import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import { projectPlanApprovalAction as action } from './project-step-helpers';
+import { projectPlanScope as scope } from './project-step-helpers';
 
 const decidedAt = new Date('2026-01-21T00:00:00Z');
-const scope = {
-  outcome: 'Open the new customer support desk',
-  deliverables: ['Prepared training materials', 'Operational support desk'],
-  milestones: [{ name: 'Pilot begins', targetDate: '2026-02-10' }],
-  resourceNeeds: ['Two support specialists'],
-  assumptions: ['Workspace access is already available'],
-};
 const plans = new WeakMap<ProjectsScenario, Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
   planId: string;
   costEstimate?: { amountMinor: number; currency: string };

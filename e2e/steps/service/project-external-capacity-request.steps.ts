@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-import { projectTaskOwnerRole, projectTaskStartDate, projectTaskEndDate } from './project-step-helpers';
+import { projectTaskOwnerRole, projectTaskStartDate, projectTaskEndDate, projectExternalCapacity, projectExternalCapacityFor } from './project-step-helpers';
 
 Given('a project requires specialist work', async ({ projectsScenario }) => {
   const actors = await projectsScenario.prepareAccounts();

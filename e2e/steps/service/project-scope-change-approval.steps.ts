@@ -4,6 +4,7 @@ import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import { projectPlanApprovalAction as action } from './project-step-helpers';
+import { projectPlanScope as scope } from './project-step-helpers';
 const scopeChangeAction = 'projects.scope_change.review';
 const changes = new WeakMap<ProjectsScenario, Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
   planId: string;

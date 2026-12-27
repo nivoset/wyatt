@@ -4,6 +4,7 @@ import type { ExecutionContext } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import { projectPlanApprovalAction as action } from './project-step-helpers';
+import { projectPlanScope as scope } from './project-step-helpers';
 const budgetAction = 'projects.budget_exception.approve';
 const effectiveDate = '2026-02-08';
 const budgetDecidedAt = new Date('2026-02-03T00:00:00Z');

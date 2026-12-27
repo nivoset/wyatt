@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
-import { prepareAuthorizedBenefitDeduction } from './benefits-enrollment-step-helpers';
+import { declarationForReviewer, prepareAuthorizedBenefitDeduction } from './benefits-enrollment-step-helpers';
 
 Given('an approved benefit election changes a payroll deduction or contribution instruction', async ({ workforceScenario }) => {
   await prepareAuthorizedBenefitDeduction(workforceScenario);

@@ -4,10 +4,10 @@ import type { ExecutionContext, Result } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import type { BusinessNeedRequest } from '@wyatt/procurement';
+import { unavailableAssetApprovedAt } from './project-step-helpers';
 import { projectAssetName as name, projectAssetIntendedUse as intendedUse } from './project-step-helpers';
 
 const unavailableAssetReviewAction = 'projects.scope_change.review';
-const unavailableAssetApprovedAt = new Date('2026-01-21T00:00:00Z');
 const unavailableAssetReviewDate = '2026-02-10';
 const unavailableAssets = new WeakMap<ProjectsScenario, Pick<
   Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>,

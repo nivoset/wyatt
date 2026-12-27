@@ -160,23 +160,3 @@ Then('the original plan remains distinguishable from the forecast', async ({ pro
     { ...state.lead, now: new Date('2026-02-20T10:50:00Z') }, { taskId: state.taskId },
   )).toMatchObject({ ok: true, value: { forecastCompletionDate: revisedForecastCompletionDate } });
 });
-
-
-type ProjectExternalCapacityState = Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
-  projectLead: ExecutionContext;
-  planId: string;
-  taskId: string;
-  item: string;
-  purpose: string;
-  requestedDeliveryDate: string;
-  workSite?: string;
-  request?: unknown;
-};
-
-const projectExternalCapacity = new WeakMap<ProjectsScenario, ProjectExternalCapacityState>();
-
-function projectExternalCapacityFor(scenario: ProjectsScenario) {
-  const state = projectExternalCapacity.get(scenario);
-  if (!state) throw new Error('Expected a project task requiring external specialist capacity');
-  return state;
-}

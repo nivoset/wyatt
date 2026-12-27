@@ -4,7 +4,7 @@ import type { ExecutionContext, Result } from '@wyatt/kernel';
 import type { ProjectsScenario } from '../../support/projects-scenario';
 import { Given, When, Then } from '../../support/fixtures';
 import type { BusinessNeedRequest } from '@wyatt/procurement';
-import { projectAssetName as name } from './project-step-helpers';
+import { projectAssetName as name, unavailableAssetApprovedAt } from './project-step-helpers';
 
 type ProjectAcquisition = Pick<
   Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>,

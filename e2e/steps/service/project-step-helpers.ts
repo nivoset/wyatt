@@ -8,6 +8,14 @@ export const projectPlanApprovalAction = 'projects.plan.approve';
 export const projectAssetName = 'Portable network tester';
 export const projectAssetIntendedUse = 'Verify the support desk network';
 export const projectAssetReviewDate = '2026-01-29';
+export const unavailableAssetApprovedAt = new Date('2026-01-21T00:00:00Z');
+export const projectPlanScope = {
+  outcome: 'Open the new customer support desk',
+  deliverables: ['Prepared training materials', 'Operational support desk'],
+  milestones: [{ name: 'Pilot begins', targetDate: '2026-02-10' }],
+  resourceNeeds: ['Two support specialists'],
+  assumptions: ['Workspace access is already available'],
+};
 
 export const projectTaskAssignments = new WeakMap<ProjectsScenario, Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
   planId: string; unrelatedPlanId: string; taskId: string;
@@ -24,6 +32,7 @@ export const projectResourceConflicts = new WeakMap<ProjectsScenario, {
   lead: Awaited<ReturnType<ProjectsScenario['prepareAccounts']>>['lead'];
   memberPrincipalId: ExecutionContext['principal']['id']; firstTaskId: string; secondTaskId: string;
 }>();
+export const projectResourceConflictResults = new WeakMap<ProjectsScenario, unknown>();
 
 export type ProjectTaskReforecastState = Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
   planId: string; taskId: string; approvalTime: Date; ownerRole: string; taskOwner: ExecutionContext;
@@ -34,5 +43,16 @@ export const projectTaskReforecast = new WeakMap<ProjectsScenario, ProjectTaskRe
 export function projectTaskReforecastFor(scenario: ProjectsScenario) {
   const state = projectTaskReforecast.get(scenario);
   if (!state) throw new Error('Expected an approved plan with a delayed project task');
+  return state;
+}
+
+export type ProjectExternalCapacityState = Awaited<ReturnType<ProjectsScenario['prepareAccounts']>> & {
+  projectLead: ExecutionContext; planId: string; taskId: string; item: string; purpose: string;
+  requestedDeliveryDate: string; workSite?: string; request?: unknown;
+};
+export const projectExternalCapacity = new WeakMap<ProjectsScenario, ProjectExternalCapacityState>();
+export function projectExternalCapacityFor(scenario: ProjectsScenario) {
+  const state = projectExternalCapacity.get(scenario);
+  if (!state) throw new Error('Expected a project task requiring external specialist capacity');
   return state;
 }

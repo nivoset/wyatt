@@ -138,5 +138,3 @@ Then('the project plan reflects the assigned capacity', async ({ projectsScenari
     }],
   });
 });
-
-const projectResourceConflictResults = new WeakMap<ProjectsScenario, unknown>();

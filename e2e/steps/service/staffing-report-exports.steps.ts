@@ -3,7 +3,7 @@ import { expect } from '@playwright/test';
 import type { ExecutionContext } from '@wyatt/kernel';
 import type { WorkforceScenario } from '../../support/workforce-scenario';
 import { Given, When, Then } from '../../support/fixtures';
-import { accounts, reportAccounts, type Accounts } from './staffing-report-step-helpers';
+import { accounts, aggregateReports, reportAccounts, type Accounts } from './staffing-report-step-helpers';
 
 type TurnoverInput = Parameters<Accounts['workforce']['prepareTurnoverDefinitionDispute']>[1];
 const disputes = new WeakMap<WorkforceScenario, { input: TurnoverInput; owner: ExecutionContext }>();
@@ -140,7 +140,6 @@ Then('no report data appears in the denial notice', async ({ workforceScenario }
   })).toEqual({ ok: false, error: { code: 'forbidden' } });
 });
 
-const aggregateReports = new WeakMap<WorkforceScenario, string>();
 const aggregatePresentations = new WeakMap<WorkforceScenario, Awaited<ReturnType<Accounts['workforce']['presentAggregateTrend']>>>();
 
 function aggregateReportId(scenario: WorkforceScenario) {
