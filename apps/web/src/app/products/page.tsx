@@ -7,6 +7,8 @@ import { WorkspaceNavigation } from "../workspace-frame";
 import * as frameStyles from "../workspace-frame.css";
 import * as s from "./products.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Explore Wyatt | People, work, and operations",
   description: "Explore how Wyatt is designed to support the people and operations behind your organization.",
