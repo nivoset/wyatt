@@ -62,20 +62,20 @@ Feature: Reach my work and return to it without changing workspace
       Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
 
     @id-nav-013 @draft @needs-human-validation @category-supporting
-    Scenario: Return to my dashboard from the public home page
-      When I open the root page on a public host
+    Scenario: Return to my dashboard from the workspace home page
+      When I open the root page in my workspace
       Then I reach my dashboard in "Harbor Works" without signing in again
       And I do not see prospect marketing
 
     @id-nav-014 @draft @needs-human-validation @category-supporting
-    Scenario: Return to my dashboard from the products page
-      When I open the products page
+    Scenario: Return to my dashboard from the workspace products page
+      When I open the products page in my workspace
       Then I reach my dashboard in "Harbor Works" without signing in again
       And I do not see prospect marketing
 
     @id-nav-015 @draft @needs-human-validation @category-supporting
     Scenario: Keep the internal tracking catalog unavailable to customers
-      When I open the tracking page
+      When I open the tracking page in my workspace
       Then I do not see the internal tracking catalog
 
   Rule: Only members authorized to manage roles in the current workspace can view or change assignments

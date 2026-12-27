@@ -16,7 +16,7 @@ async function workspaceHome(organizationId: OrganizationId, requestHeaders: Hea
   const dashboardContext = await getVerifiedWorkspaceDashboardContext(requestHeaders);
   if (dashboardContext && dashboardContext.organizationId === organizationId) {
     const workspace = await getWyatt().modules.organization.getWorkspace(dashboardContext, {});
-    if (!workspace.ok) redirect("/dashboard");
+    if (!workspace.ok || !workspace.value.isInitialAdministrator) redirect("/dashboard");
   }
 
   const account = await getWorkspaceAccount(requestHeaders);
