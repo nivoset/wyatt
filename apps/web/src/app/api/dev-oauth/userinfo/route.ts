@@ -1,5 +1,5 @@
 import { developmentOAuthUserInfo } from "@/server/dev-oauth-provider";
 
-export function GET(request: Request): Response {
+export async function GET(request: Request): Promise<Response> {
   return developmentOAuthUserInfo(request);
 }

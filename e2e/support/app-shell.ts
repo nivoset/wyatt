@@ -12,12 +12,32 @@ export class AppShell {
     return this.page.getByRole("heading", { level: 1, name });
   }
 
-  domainCards() {
-    return this.page.getByRole("main").getByRole("listitem");
+  signInLink() {
+    return this.page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Sign in" });
   }
 
-  button(name: string) {
-    return this.page.getByRole("button", { name });
+  homeLink() {
+    return this.page.getByRole("link", { name: "Wyatt home" });
+  }
+
+  customizationLink() {
+    return this.page.getByRole("link", { name: "Customization" });
+  }
+
+  exploreProductAreasLink() {
+    return this.page.getByRole("link", { name: "Explore product areas" });
+  }
+
+  mainNavigationLinks() {
+    return this.page.getByRole("navigation", { name: "Main navigation" }).getByRole("link");
+  }
+
+  navigationLink(name: string) {
+    return this.page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name });
+  }
+
+  createWorkspaceLink() {
+    return this.page.getByRole("link", { name: "Create a workspace" });
   }
 
   /** Resolved value of a --wy-* token on <html>, normalised to rgb() by the browser. */
@@ -30,11 +50,5 @@ export class AppShell {
       probe.remove();
       return value;
     }, name);
-  }
-
-  /** Raw value a token is given inside the organization <style> block (undefined if the organization doesn't set it). */
-  async organizationValue(name: `--wy-${string}`) {
-    const css = await this.page.locator("style#wy-organization").textContent();
-    return css?.match(new RegExp(`:root\\{[^}]*${name}:([^;}]+)`))?.[1];
   }
 }

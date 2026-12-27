@@ -11,11 +11,12 @@ export function createDatabase(connectionString: string): Database {
   const pool = new Pool({ connectionString });
   return { pool, orm: drizzle(pool, { schema }), close: () => pool.end() };
 }
-export async function withOrganization<T>(db: Database, ctx: Pick<ExecutionContext, 'organizationId'>, callback: (tx: NodePgDatabase<PlatformSchema>, client: PoolClient) => Promise<T>): Promise<T> {
+export async function withOrganization<T>(db: Database, ctx: Pick<ExecutionContext, 'organizationId'> & Partial<Pick<ExecutionContext, 'principal'>>, callback: (tx: NodePgDatabase<PlatformSchema>, client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.pool.connect();
   try {
     await client.query('BEGIN');
     await client.query("SELECT set_config('app.organization_id', $1, true)", [ctx.organizationId]);
+    if (ctx.principal) await client.query("SELECT set_config('app.principal_id', $1, true)", [ctx.principal.id]);
     const result = await callback(drizzle(client, { schema }), client);
     await client.query('COMMIT');
     return result;

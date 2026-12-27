@@ -9,6 +9,7 @@ import {
   linkEmployeeProfileAccount,
 } from '../src/application/link-employee-profile-account.js';
 import { getOwnEmployeeProfile } from '../src/application/get-own-employee-profile.js';
+import { getEmployeeProfile, READ_EMPLOYEE_PROFILE_PERMISSION } from '../src/application/get-employee-profile.js';
 import { workforceMigrations } from '../src/migrations.js';
 import { PostgresEmployeeProfileRepository } from '../src/infrastructure/postgres-employee-profile-repository.js';
 import { PostgresEmployeeProfileAccountRepository } from '../src/infrastructure/postgres-employee-profile-account-repository.js';
@@ -41,8 +42,8 @@ test('Postgres limits employee self-profile reads to a linked account in the act
   try {
     await withOrganization(owner, { organizationId: organizationA }, async (_transaction, client) => {
       await client.query(
-        'INSERT INTO workforce.employee_profiles (organization_id,id,person_id,role,manager_id,work_location,engagement_category,occupation,job_title) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-        profileValues(organizationA, profileA, 'People Operations Manager'),
+        'INSERT INTO workforce.employee_profiles (organization_id,id,person_id,display_name,role,manager_id,work_location,engagement_category,occupation,job_title) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+        [organizationA, profileA, `person-${randomUUID()}`, 'Private directory name', 'People Operations Manager', `manager-${randomUUID()}`, 'Toronto, Ontario', 'employee', 'Human Resources Specialist', 'Workforce Operations Lead'],
       );
     });
     await withOrganization(owner, { organizationId: organizationB }, async (_transaction, client) => {
@@ -98,6 +99,19 @@ test('Postgres limits employee self-profile reads to a linked account in the act
         'role',
         'workLocation',
       ]);
+    }
+
+    const profileReader: ExecutionContext = {
+      ...administratorContext,
+      principal: { ...administratorContext.principal, permissions: [READ_EMPLOYEE_PROFILE_PERMISSION] },
+    };
+    const generalProfile = await withOrganization(app, profileReader, (transaction) =>
+      getEmployeeProfile(profileReader, profileA, new PostgresEmployeeProfileRepository(transaction)),
+    );
+    assert.equal(generalProfile.ok, true);
+    if (generalProfile.ok) {
+      assert.equal('displayName' in generalProfile.value, false);
+      assert.equal(JSON.stringify(generalProfile.value).includes('Private directory name'), false);
     }
 
     const otherOrganizationProfile = await withOrganization(app, employeeContext(organizationB), (transaction) =>
