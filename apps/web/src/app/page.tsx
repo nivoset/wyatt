@@ -5,12 +5,20 @@ import type { OrganizationId } from "@wyatt/kernel";
 import { workspaceIdFromHost } from "@wyatt/organization/contracts";
 import { createWorkspaceExecutionContext, getWorkspaceAccount } from "@/server/workspace-auth";
 import { getWyatt } from "@/server/wyatt";
+import { getVerifiedWorkspaceDashboardContext } from "@/server/workspace-dashboard-context";
+import { redirect } from "next/navigation";
 import * as s from "./page.css";
 import { WorkspaceNavigation } from "./workspace-frame";
 import * as frameStyles from "./workspace-frame.css";
 import * as homeStyles from "./public-home.css";
 
 async function workspaceHome(organizationId: OrganizationId, requestHeaders: Headers) {
+  const dashboardContext = await getVerifiedWorkspaceDashboardContext(requestHeaders);
+  if (dashboardContext && dashboardContext.organizationId === organizationId) {
+    const workspace = await getWyatt().modules.organization.getWorkspace(dashboardContext, {});
+    if (!workspace.ok) redirect("/dashboard");
+  }
+
   const account = await getWorkspaceAccount(requestHeaders);
   if (!account) {
     return (

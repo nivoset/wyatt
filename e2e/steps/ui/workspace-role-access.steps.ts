@@ -1,6 +1,14 @@
 import { expect } from '@playwright/test';
 import { Given, When, Then } from '../../support/fixtures';
 
+const samRiveraEmail = 'sam-rivera@example.test';
+
+function requireSamRiveraPrincipalId(dashboardAcceptanceScenario: { roleMemberPrincipalId(email: string): string | undefined }): string {
+  const principalId = dashboardAcceptanceScenario.roleMemberPrincipalId(samRiveraEmail);
+  if (!principalId) throw new Error('Sam Rivera must be provisioned as a linked role fixture before checking his assignment');
+  return principalId;
+}
+
 Given("I am signed in as an employee with dashboard access but no role management permission in {string}", async ({ page, authScenario, dashboardAcceptanceScenario }, arg1: string) => {
   if (arg1 !== "Harbor Works") throw new Error(`Unsupported roles workspace: ${arg1}`);
   await dashboardAcceptanceScenario.signIn(page, authScenario, "employee");
@@ -23,7 +31,10 @@ Then("I see that workspace roles are unavailable to me", async ({ page }) => {
 });
 
 Then("I see no linked account details, role assignments, grant form or revoke controls", async ({ page }) => {
+  const main = page.getByRole("main");
   await expect(page.getByRole("heading", { name: "Active assignments", exact: true })).toHaveCount(0);
+  await expect(main.getByRole("listitem")).toHaveCount(0);
+  await expect(main.getByText(samRiveraEmail, { exact: true })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Grant a role", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Grant role", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Revoke / })).toHaveCount(0);
@@ -47,14 +58,6 @@ Then("I reach my dashboard in {string} without signing in again", async ({ page,
   await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toBeVisible();
 });
 
-Then("I do not see prospect marketing", async () => {
-  throw new Error("Page-display step still needs implementation: exclude prospect marketing");
-});
-
-Then("I do not see the internal tracking catalog", async () => {
-  throw new Error("Page-display step still needs implementation: exclude the internal tracking catalog");
-});
-
 Then("I see my work profile without workspace administration actions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "My work profile", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Workspace roles", exact: true })).toHaveCount(0);
@@ -63,13 +66,14 @@ Then("I see my work profile without workspace administration actions", async ({ 
 Given("the linked employee {string} has no equipment reviewer role in {string}", async ({ dashboardAcceptanceScenario }, arg1: string, arg2: string) => {
   expect(arg1).toBe("Sam Rivera");
   expect(arg2).toBe("Harbor Works");
+  const samRiveraId = await dashboardAcceptanceScenario.seedLinkedRoleMember(samRiveraEmail);
   const owner = dashboardAcceptanceScenario.owner;
   const wyatt = dashboardAcceptanceScenario.wyatt;
   if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
   const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(owner, {});
   expect(assignments).toMatchObject({ ok: true });
   if (assignments.ok) expect(assignments.value).not.toContainEqual(expect.objectContaining({
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: samRiveraId,
     roleId: "equipment-reviewer",
   }));
 });
@@ -80,16 +84,18 @@ When("I submit a request to grant {string} the equipment reviewer role directly"
   const wyatt = dashboardAcceptanceScenario.wyatt;
   if (!actor || !wyatt) throw new Error("The workspace role fixture is not provisioned");
   const result = await wyatt.modules.access.grantWorkspaceRole(actor, {
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: requireSamRiveraPrincipalId(dashboardAcceptanceScenario),
     roleId: "equipment-reviewer",
   });
   expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
+  expect(result).not.toHaveProperty("value");
 });
 
 Then("the role change is denied without disclosing any assignments", async ({ page, dashboardAcceptanceScenario }) => {
   if (!dashboardAcceptanceScenario.owner || !dashboardAcceptanceScenario.wyatt) throw new Error("The workspace role fixture is not provisioned");
   const assignments = await dashboardAcceptanceScenario.wyatt.modules.access.listWorkspaceRoleAssignments(dashboardAcceptanceScenario.actor!, {});
   expect(assignments).toMatchObject({ ok: false, error: { code: "forbidden" } });
+  expect(assignments).not.toHaveProperty("value");
   const unavailable = page.getByRole("heading", { name: "Workspace roles unavailable", exact: true });
   if (new URL(page.url()).searchParams.get("status") === "denied") await expect(unavailable).toBeVisible();
   else await expect(unavailable).toHaveCount(0);
@@ -103,7 +109,7 @@ Then("an authorized administrator still sees no equipment reviewer grant for {st
   const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(admin, {});
   expect(assignments).toMatchObject({ ok: true });
   if (assignments.ok) expect(assignments.value).not.toContainEqual(expect.objectContaining({
-    targetPrincipalId: dashboardAcceptanceScenario.roleMemberPrincipalId("sam-rivera@example.test") ?? dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: requireSamRiveraPrincipalId(dashboardAcceptanceScenario),
     roleId: "equipment-reviewer",
   }));
 });
@@ -114,8 +120,9 @@ Given("the linked employee {string} holds the equipment reviewer role in {string
   const owner = dashboardAcceptanceScenario.owner;
   const wyatt = dashboardAcceptanceScenario.wyatt;
   if (!owner || !wyatt) throw new Error("The workspace role fixture is not provisioned");
+  const samRiveraId = await dashboardAcceptanceScenario.seedLinkedRoleMember(samRiveraEmail);
   const grant = await wyatt.modules.access.grantWorkspaceRole(owner, {
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: samRiveraId,
     roleId: "equipment-reviewer",
   });
   expect(grant).toMatchObject({ ok: true, value: true });
@@ -127,10 +134,11 @@ When("I submit a request to revoke the equipment reviewer role from {string} dir
   const wyatt = dashboardAcceptanceScenario.wyatt;
   if (!actor || !wyatt) throw new Error("The workspace role fixture is not provisioned");
   const result = await wyatt.modules.access.revokeWorkspaceRole(actor, {
-    targetPrincipalId: dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: requireSamRiveraPrincipalId(dashboardAcceptanceScenario),
     roleId: "equipment-reviewer",
   });
   expect(result).toMatchObject({ ok: false, error: { code: "forbidden" } });
+  expect(result).not.toHaveProperty("value");
 });
 
 Then("an authorized administrator still sees the active equipment reviewer grant for {string}", async ({ dashboardAcceptanceScenario }, arg1: string) => {
@@ -141,7 +149,7 @@ Then("an authorized administrator still sees the active equipment reviewer grant
   const assignments = await wyatt.modules.access.listWorkspaceRoleAssignments(admin, {});
   expect(assignments).toMatchObject({ ok: true });
   if (assignments.ok) expect(assignments.value).toContainEqual(expect.objectContaining({
-    targetPrincipalId: dashboardAcceptanceScenario.roleMemberPrincipalId("sam-rivera@example.test") ?? dashboardAcceptanceScenario.peer().id,
+    targetPrincipalId: requireSamRiveraPrincipalId(dashboardAcceptanceScenario),
     roleId: "equipment-reviewer",
   }));
 });
