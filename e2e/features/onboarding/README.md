@@ -39,7 +39,7 @@ Brie is the decision owner for every concern below. Product recommends; neither 
 
 ## Draft selection and validation
 
-`@draft` is lifecycle metadata, not an execution filter. At the inspected revision, normal service generation uses `missingSteps: "skip-scenario"`; `scripts/run-service-e2e.mjs` excludes skipped drafts from runnable selectors. Steps matching `needs-implementation.steps.ts` are classified separately as pending, so placeholder matching must also be checked. Checkpoint generation deliberately uses `fail-on-gen` and is not a command for these unimplemented proposals.
+`@draft` is lifecycle metadata, not an execution filter. Normal service generation uses `missingSteps: "skip-scenario"`; `scripts/run-service-e2e.mjs` excludes skipped drafts from runnable selectors and scans service step files for placeholder callbacks when classifying pending scenarios. Checkpoint generation deliberately uses `fail-on-gen` and is not a command for these unimplemented proposals.
 
 Do not add fake passing steps to make these examples run. Parse validity, step mapping, human acceptance and passing product behavior are distinct. When real definitions are introduced, review lifecycle and test selection again.
 
