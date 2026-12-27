@@ -1113,6 +1113,14 @@ Then("I reach my dashboard in {string} without signing in again", async ({ page,
   await expect(page.getByRole("heading", { name: "My dashboard", exact: true })).toBeVisible();
 });
 
+Then("I do not see prospect marketing", async () => {
+  throw new Error("Page-display step still needs implementation: exclude prospect marketing");
+});
+
+Then("I do not see the internal tracking catalog", async () => {
+  throw new Error("Page-display step still needs implementation: exclude the internal tracking catalog");
+});
+
 Then("I see my work profile without workspace administration actions", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "My work profile", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Workspace roles", exact: true })).toHaveCount(0);
