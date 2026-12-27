@@ -56,6 +56,28 @@ Feature: Reach my work and return to it without changing workspace
     When I follow the time-off demo link from the preview
     Then I can submit a sample request and switch to the manager view
 
+  Rule: Signed-in workspace members reach their work without seeing prospect marketing or internal tools
+
+    Background:
+      Given I am signed in as an employee with dashboard access but no role management permission in "Harbor Works"
+
+    @id-nav-013 @draft @needs-human-validation @category-supporting
+    Scenario: Return to my dashboard from the public home page
+      When I open the root page on a public host
+      Then I reach my dashboard in "Harbor Works" without signing in again
+      And I do not see prospect marketing
+
+    @id-nav-014 @draft @needs-human-validation @category-supporting
+    Scenario: Return to my dashboard from the products page
+      When I open the products page
+      Then I reach my dashboard in "Harbor Works" without signing in again
+      And I do not see prospect marketing
+
+    @id-nav-015 @draft @needs-human-validation @category-supporting
+    Scenario: Keep the internal tracking catalog unavailable to customers
+      When I open the tracking page
+      Then I do not see the internal tracking catalog
+
   Rule: Only members authorized to manage roles in the current workspace can view or change assignments
 
     @id-nav-007 @draft @needs-human-validation @category-supporting
